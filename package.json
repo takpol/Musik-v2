@@ -1,15 +1,16 @@
 {
   "name": "arya-music",
-  "version": "1.8.0",
-  "description": "Arya Music Hybrid Streaming & Offline Player",
-  "main": "index.html",
+  "version": "2.5.0",
+  "description": "Arya Mobile Music Player v2.0",
+  "private": true,
   "scripts": {
-    "build": "mkdir -p www && cp index.html manifest.json www/"
+    "prepare-web": "mkdir -p www && cp index.html manifest.json www/",
+    "cap:sync": "npm run prepare-web && npx cap sync android"
   },
   "dependencies": {
-    "@capacitor/android": "^6.0.0",
-    "@capacitor/cli": "^6.0.0",
-    "@capacitor/core": "^6.0.0",
-    "@capacitor/status-bar": "^6.0.0"
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/app": "^6.0.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
   }
 }

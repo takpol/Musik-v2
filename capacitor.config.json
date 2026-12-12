@@ -1,15 +1,11 @@
 {
-  "appId": "com.aryamusic.app",
-  "appName": "Arya Music",
+  "appId": "com.arya.music",
+  "appName": "Arya",
   "webDir": "www",
   "server": {
     "androidScheme": "https"
   },
-  "plugins": {
-    "StatusBar": {
-      "style": "DARK",
-      "backgroundColor": "#0B0B0C",
-      "overlaysWebView": false
-    }
+  "android": {
+    "allowMixedContent": true
   }
 }
