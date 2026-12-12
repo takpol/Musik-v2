@@ -2142,6 +2142,236 @@
       opacity: 0.001;
       z-index: -1;
     }
+  
+    /* =====================================================================
+       MODERN UI UPGRADE (V15 - EDITORIAL SPOTLIGHT & CLEAN GLASSMORPHISM)
+       ===================================================================== */
+    :root {
+      --bg-base: #060609;
+      --bg-elevated: #0f0f15;
+      --bg-card: rgba(20, 20, 28, 0.78);
+      --bg-pill: rgba(255, 255, 255, 0.06);
+      --border-subtle: rgba(255, 255, 255, 0.07);
+      --border-glass: rgba(255, 255, 255, 0.13);
+    }
+
+    .app-header {
+      padding: calc(12px + var(--safe-top)) 16px 10px;
+      background: rgba(6, 6, 9, 0.82);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(var(--dynamic-rgb), 0.28), rgba(var(--dynamic-rgb), 0.10));
+      border: 1px solid rgba(var(--dynamic-rgb), 0.45);
+      box-shadow: 0 6px 20px rgba(var(--dynamic-rgb), 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .chips-row {
+      padding: 12px 16px 6px;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 8px 16px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      box-shadow: 0 4px 16px rgba(var(--dynamic-rgb), 0.28);
+    }
+
+    .sec-header {
+      padding: 16px 16px 10px;
+    }
+
+    .sec-title {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    /* Modern Editorial Spotlight Cards */
+    .spotlight-row {
+      gap: 13px;
+      padding: 2px 16px 8px;
+    }
+
+    .spotlight-card {
+      width: 162px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(28, 28, 38, 0.72) 0%, rgba(16, 16, 22, 0.88) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      padding: 10px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .spotlight-card.playing {
+      border-color: rgba(var(--dynamic-rgb), 0.7);
+      box-shadow: 0 12px 28px rgba(var(--dynamic-rgb), 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .spotlight-art-wrap {
+      border-radius: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .spotlight-art-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 52%, rgba(6, 6, 10, 0.65) 100%);
+      pointer-events: none;
+    }
+
+    .spotlight-play-fab {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      z-index: 2;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(14, 14, 20, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .spotlight-card.playing .spotlight-play-fab {
+      background: rgb(var(--dynamic-rgb));
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .source-tag {
+      top: 8px;
+      left: 8px;
+      padding: 3px 7px;
+      border-radius: 7px;
+      background: rgba(8, 8, 12, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 9px;
+      letter-spacing: 0.05em;
+    }
+
+    /* Modern Track Rows */
+    .track-list {
+      gap: 4px;
+      padding: 0 12px;
+    }
+
+    .track-row {
+      padding: 9px 10px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.018);
+      border: 1px solid rgba(255, 255, 255, 0.035);
+    }
+
+    .track-row.playing {
+      background: linear-gradient(90deg, rgba(var(--dynamic-rgb), 0.20), rgba(var(--dynamic-rgb), 0.06));
+      border-color: rgba(var(--dynamic-rgb), 0.34);
+    }
+
+    .track-thumb {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+    }
+
+    .circle-play-btn {
+      width: 36px;
+      height: 36px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    /* Compact Offline Music Dock inside Koleksi */
+    .koleksi-offline-dock {
+      margin: 8px 16px 6px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(var(--dynamic-rgb), 0.15) 0%, rgba(20, 20, 28, 0.85) 100%);
+      border: 1px solid rgba(var(--dynamic-rgb), 0.28);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .koleksi-dock-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .koleksi-dock-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .koleksi-dock-btn {
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .koleksi-dock-btn:active {
+      transform: scale(0.97);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Modern Dynamic Island & Bottom Nav */
+    .dynamic-island {
+      background: rgba(14, 14, 20, 0.86);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .bottom-nav {
+      background: rgba(8, 8, 12, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
   </style>
 </head>
 <body>
@@ -2210,6 +2440,7 @@
       <section class="view-section active" id="viewBeranda">
         <div class="chips-row" id="moodChips">
           <button class="chip glass-touch active" data-mood="Semua">Semua</button>
+          <button class="chip glass-touch" data-mood="Pop">Pop Hits</button>
           <button class="chip glass-touch" data-mood="Sedih">Sedih</button>
           <button class="chip glass-touch" data-mood="Senang">Senang</button>
           <button class="chip glass-touch" data-mood="Mengisi Energi">Mengisi Energi</button>
@@ -2217,33 +2448,16 @@
           <button class="chip glass-touch" data-mood="Remix">Remix</button>
         </div>
 
-        <div class="local-banner" style="flex-direction:column; align-items:stretch; gap:10px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-            <div class="local-banner-left">
-              <div class="local-banner-icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-                  <circle cx="12" cy="14" r="2.2" />
-                  <path d="M14.2 14V9.8l2.6-.7" />
-                </svg>
-              </div>
-              <div class="local-banner-info">
-                <span class="local-banner-title">Musik Offline dari HP</span>
-                <span class="local-banner-sub" id="localCountText">Impor MP3 / M4A / MP4 hingga 200 MB</span>
-              </div>
-            </div>
-            <label for="audioFileInput" class="pill-action-btn glass-touch" id="btnImportHome" role="button" tabindex="0">+ Audio</label>
-          </div>
-          <div style="display:flex; gap:8px;">
-            <label for="audioFileAnyInput" class="seg-btn" id="btnImportAnyHome" role="button" tabindex="0" style="flex:1; text-align:center; padding:7px 10px; font-size:12px; cursor:pointer;">&#128194; Semua File (MP3/Folder)</label>
-            <button type="button" class="seg-btn" id="btnScanHomeMusic" style="flex:1; text-align:center; padding:7px 10px; font-size:12px;">&#128269; Scan Otomatis HP</button>
-          </div>
-        </div>
-
-        <div class="sec-header">
+        <div class="sec-header" style="padding-top:12px;">
           <h2 class="sec-title">Pilihan Hari Ini</h2>
         </div>
         <div class="spotlight-row" id="spotlightRow"></div>
+
+        <div class="sec-header">
+          <h2 class="sec-title">Pop &amp; Hits Original</h2>
+          <button class="sec-link" data-seeall="pop">Lihat semua &rsaquo;</button>
+        </div>
+        <div class="track-list" id="popHitsList"></div>
 
         <div class="sec-header">
           <h2 class="sec-title">Cover dan remix</h2>
@@ -2285,11 +2499,30 @@
 
       <!-- VIEW 3: KOLEKSI -->
       <section class="view-section" id="viewKoleksi">
-        <div class="sec-header" style="flex-wrap:wrap; gap:8px;">
+        <div class="sec-header">
           <h2 class="sec-title">Koleksi Musik</h2>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <label for="audioFileAnyInput" class="seg-btn" id="btnImportAnyLibrary" role="button" tabindex="0" style="padding:7px 10px; font-size:12px; cursor:pointer;">Semua File</label>
-            <label for="audioFileInput" class="pill-action-btn glass-touch" id="btnImportLibrary" role="button" tabindex="0">+ Audio HP</label>
+        </div>
+
+        <div class="koleksi-offline-dock">
+          <div class="koleksi-dock-top">
+            <div class="local-banner-left">
+              <div class="local-banner-icon" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                  <circle cx="12" cy="14" r="2.2" />
+                  <path d="M14.2 14V9.8l2.6-.7" />
+                </svg>
+              </div>
+              <div class="local-banner-info">
+                <span class="local-banner-title">Musik Offline dari HP</span>
+                <span class="local-banner-sub" id="localCountText">Impor MP3 / M4A hingga 200 MB</span>
+              </div>
+            </div>
+            <label for="audioFileInput" class="pill-action-btn glass-touch" id="btnImportLibrary" role="button" tabindex="0">+ Audio</label>
+          </div>
+          <div class="koleksi-dock-actions">
+            <label for="audioFileAnyInput" class="koleksi-dock-btn" id="btnImportAnyLibrary" role="button" tabindex="0">&#128194; Semua File</label>
+            <button type="button" class="koleksi-dock-btn" id="btnScanPhoneMusic">&#128269; Scan Otomatis HP</button>
           </div>
         </div>
 
@@ -2298,10 +2531,6 @@
           <button class="chip glass-touch" data-lib="liked">Disukai</button>
           <button class="chip glass-touch" data-lib="local">Lagu dari HP</button>
           <button class="chip glass-touch" data-lib="playlists">Playlist</button>
-        </div>
-
-        <div id="localScanBar" style="display:none; padding: 6px 16px 2px;">
-          <button class="seg-btn" id="btnScanPhoneMusic" style="width:100%; padding:9px 12px; text-align:center;">&#128269; Pindai Otomatis Semua Musik di HP</button>
         </div>
 
         <div id="playlistViewContainer" style="display:none;"></div>
@@ -3096,6 +3325,7 @@
     // App Runtime State
     let localTracks = [];
     let sessionFallbackTracks = [];
+    let homePopTracks = [];
     let homeRemixTracks = [];
     let homeMixTracks = [];
     let currentQueue = [];
@@ -4415,25 +4645,72 @@
       return n + ' pemutaran';
     }
 
+    // =========================================================================
+    // ARYA HYBRID PROXY ENGINE (1. JIOSAAVN POP MIRRORS + 2. AUDIUS REMIX/INDIE)
+    // =========================================================================
+    const JIOSAAVN_POP_MIRRORS = [
+      'https://jiosavan-api-with-playlist.vercel.app/api/search/songs?query=',
+      'https://saavn.dev/api/search/songs?query='
+    ];
+
+    async function fetchJioSaavnPopTracks(query) {
+      const q = (query || '').trim();
+      if (!q) return [];
+      for (const m of JIOSAAVN_POP_MIRRORS) {
+        try {
+          const r = await fetchWithTimeout(m + encodeURIComponent(q), 4500);
+          if (!r.ok) continue;
+          const j = await r.json();
+          const list = j?.data?.results || [];
+          if (list.length > 0) {
+            const mapped = list.map(s => {
+              const imgs = Array.isArray(s.image) ? s.image : [];
+              const dls = Array.isArray(s.downloadUrl) ? s.downloadUrl : [];
+              const artUrl = imgs.length > 0 ? (imgs[imgs.length - 1]?.url || imgs[imgs.length - 1]?.link || '') : '';
+              const stream = dls.length > 0 ? (dls[dls.length - 1]?.url || dls[dls.length - 1]?.link || '') : '';
+              const artistName = s.artists?.primary?.[0]?.name || s.primaryArtists || 'Pop Artist';
+              const cleanTitle = (s.name || 'Pop Track').replace(/&quot;/g, '"').replace(/&#039;/g, "'").replace(/&amp;/g, '&');
+              return {
+                id: 'pop_' + s.id,
+                title: cleanTitle,
+                artist: artistName,
+                artwork: artUrl || makeArtSVG(cleanTitle, '#312e81', '#09090b'),
+                streamUrl: stream,
+                duration: Number(s.duration || 210),
+                source: 'POP',
+                explicit: Boolean(s.explicitContent),
+                views: s.language ? `Pop • ${s.language.toUpperCase()}` : 'Pop Original',
+                mood: 'Pop'
+              };
+            }).filter(t => t.streamUrl);
+            if (mapped.length > 0) return mapped;
+          }
+        } catch (_) {}
+      }
+      return [];
+    }
+
     async function fetchAudiusTracks(query, isTrending = false, genre = 'Electronic') {
       if (!ARYA_API_CONFIG.enableBuiltInFallback) return [];
       try {
+        const baseHost = audiusHost || 'https://discoveryprovider.audius.co';
         const endpoint = isTrending
-          ? `${audiusHost}/v1/tracks/trending?genre=${encodeURIComponent(genre)}&limit=10&app_name=AryaMusic`
-          : `${audiusHost}/v1/tracks/search?query=${encodeURIComponent(query)}&limit=12&app_name=AryaMusic`;
-        const res = await fetch(endpoint);
+          ? `${baseHost}/v1/tracks/trending?genre=${encodeURIComponent(genre)}&limit=10&app_name=AryaMusic`
+          : `${baseHost}/v1/tracks/search?query=${encodeURIComponent(query)}&limit=10&app_name=AryaMusic`;
+        const res = await fetchWithTimeout(endpoint, 4800);
         if (!res.ok) return [];
         const json = await res.json();
-        const list = json.data || [];
+        const list = (json.data || []).slice(0, 10);
         return list.map(t => {
           const artSmall = t.artwork && t.artwork['150x150'];
           const artLarge = t.artwork && (t.artwork['480x480'] || artSmall);
           return {
             id: 'aud_' + t.id,
             title: t.title || 'DJ Remix',
-            artist: (t.user && t.user.name) ? t.user.name : 'DJ Producer',
+            artist: (t.user && t.user.name) ? t.user.name : 'Artist',
             artwork: (settings.dataSaver ? artSmall : artLarge) || makeArtSVG(t.title, '#1e1b4b', '#09090b'),
-            streamUrl: `${audiusHost}/v1/tracks/${t.id}/stream?app_name=AryaMusic`,
+            streamUrl: `${baseHost}/v1/tracks/${t.id}/stream?app_name=AryaMusic`,
+            duration: Number(t.duration || 180),
             source: 'FULL',
             explicit: false,
             views: formatCount(t.play_count),
@@ -4493,12 +4770,15 @@
     async function unifiedSearch(query) {
       const q = (query || '').trim();
       if (!q) return [];
-      const [customRes, audiusRes, itunesRes] = await Promise.all([
+      const [customRes, popRes, audiusRes] = await Promise.all([
         fetchFromCustomServer(q),
-        fetchAudiusTracks(q, false),
-        fetchItunesJSONP(q)
+        fetchJioSaavnPopTracks(q),
+        fetchAudiusTracks(q, false)
       ]);
-      let combined = [...customRes, ...audiusRes, ...itunesRes];
+      let combined = [...customRes, ...popRes, ...audiusRes];
+      if (combined.length === 0) {
+        combined = await fetchItunesJSONP(q);
+      }
       if (settings.fullDurationOnly) {
         combined = combined.filter(t => t.source !== '30s');
       }
@@ -4517,6 +4797,7 @@
       if (settings.hideExplicit) filtered = filtered.filter(t => !t.explicit);
       if (settings.fullDurationOnly) filtered = filtered.filter(t => t.source !== '30s');
       if (activeMood === 'Semua') return filtered;
+      if (activeMood === 'Pop') return filtered.filter(t => t.source === 'POP' || t.mood === 'Pop');
       if (activeMood === 'Remix') return filtered.filter(t => t.source === 'FULL' || t.source === 'LOKAL' || /dj|remix/i.test(t.title));
       return filtered;
     }
@@ -4598,20 +4879,26 @@
 
     function renderHome() {
       const spotlightRow = document.getElementById('spotlightRow');
+      const popHitsList = document.getElementById('popHitsList');
       const remixList = document.getElementById('remixList');
       const mixList = document.getElementById('mixList');
 
+      const combinedPop = filterTrackList(homePopTracks);
       const combinedRemix = filterTrackList([...localTracks, ...homeRemixTracks]);
       const combinedMix = filterTrackList(homeMixTracks);
-      const spotlights = [...localTracks.slice(0, 2), ...combinedRemix.slice(0, 4), ...combinedMix.slice(0, 3)].slice(0, 6);
+      const spotlights = [...combinedPop.slice(0, 3), ...combinedRemix.slice(0, 3), ...localTracks.slice(0, 2)].slice(0, 6);
 
       spotlightRow.innerHTML = spotlights.map(t => {
         const active = currentTrack && currentTrack.id === t.id;
+        const fabIcon = active && isPlaying
+          ? `<span class="eq-bars"><span></span><span></span><span></span></span>`
+          : `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="margin-left:1.5px;"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
         return `
           <div class="spotlight-card glass-touch ${active ? 'playing' : ''}" data-spot-id="${t.id}">
             <div class="spotlight-art-wrap">
               <img src="${t.artwork || FALLBACK_ART}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_ART}'" />
               <span class="source-tag">${t.source}</span>
+              <span class="spotlight-play-fab">${fabIcon}</span>
             </div>
             <div class="spotlight-title">${escapeHTML(t.title)}</div>
             <div class="spotlight-sub">${escapeHTML(t.artist)}</div>
@@ -4626,8 +4913,9 @@
         });
       });
 
-      bindTrackContainer(remixList, combinedRemix.slice(0, 8));
-      bindTrackContainer(mixList, combinedMix.slice(0, 8));
+      if (popHitsList) bindTrackContainer(popHitsList, combinedPop.slice(0, 6));
+      bindTrackContainer(remixList, combinedRemix.slice(0, 6));
+      bindTrackContainer(mixList, combinedMix.slice(0, 6));
     }
 
     function renderLibrary() {
@@ -4847,8 +5135,8 @@
       if (saavnUrlCache.has(cleanQuery)) return saavnUrlCache.get(cleanQuery);
 
       const endpoints = [
-        `https://saavn.dev/api/search/songs?query=${encodeURIComponent(cleanQuery)}&limit=1`,
-        `https://saavn.sumit.co/api/search/songs?query=${encodeURIComponent(cleanQuery)}&limit=1`
+        `https://jiosavan-api-with-playlist.vercel.app/api/search/songs?query=${encodeURIComponent(cleanQuery)}`,
+        `https://saavn.dev/api/search/songs?query=${encodeURIComponent(cleanQuery)}`
       ];
 
       try {
@@ -5646,10 +5934,14 @@
         const type = btn.dataset.seeall;
         switchTab('Telusuri');
         document.getElementById('exploreResultHeading').textContent =
+          type === 'pop' ? 'Semua Pop & Hits Original' :
           type === 'remix' ? 'Semua Cover dan Remix' : 'Semua Mix Lagu';
         bindTrackContainer(
           document.getElementById('exploreList'),
-          filterTrackList(type === 'remix' ? [...localTracks, ...homeRemixTracks] : homeMixTracks)
+          filterTrackList(
+            type === 'pop' ? homePopTracks :
+            type === 'remix' ? [...localTracks, ...homeRemixTracks] : homeMixTracks
+          )
         );
       });
     });
@@ -6542,6 +6834,7 @@
       updateProfileUI();
       updateStatsUI();
 
+      if (document.getElementById('popHitsList')) renderSkeletons(document.getElementById('popHitsList'), 4);
       renderSkeletons(document.getElementById('remixList'), 4);
       renderSkeletons(document.getElementById('mixList'), 4);
 
@@ -6551,22 +6844,25 @@
       }
       await initAudiusHost();
 
-      const [customInitial, audiusElectronic, audiusChillMix, itunesInitial] = await Promise.all([
-        fetchFromCustomServer('DJ Remix Viral Indonesia'),
+      const [customInitial, jioPopHits, audiusElectronic, audiusChillMix] = await Promise.all([
+        fetchFromCustomServer('Pop Indonesia Viral'),
+        fetchJioSaavnPopTracks('Pop Indonesia Hits'),
         fetchAudiusTracks('DJ Remix', true, 'Electronic'),
-        fetchAudiusTracks('Chill Lo-Fi Pop Mix', false, 'Pop'),
-        fetchItunesJSONP('Pop Indonesia Hits')
+        fetchAudiusTracks('Chill Lo-Fi Pop Mix', false, 'Pop')
       ]);
 
-      homeRemixTracks = [...customInitial, ...audiusElectronic];
-      const fullMixes = audiusChillMix.length > 0 ? audiusChillMix : audiusElectronic.slice(4);
-      homeMixTracks = settings.fullDurationOnly ? fullMixes : [...fullMixes.slice(0, 4), ...itunesInitial.slice(0, 4)];
+      homePopTracks = [...customInitial, ...jioPopHits];
+      homeRemixTracks = audiusElectronic;
+      homeMixTracks = audiusChillMix.length > 0 ? audiusChillMix : audiusElectronic.slice(4);
 
+      if (homePopTracks.length === 0) {
+        homePopTracks = await fetchItunesJSONP('Pop Indonesia Hits');
+      }
       if (homeRemixTracks.length === 0 && homeMixTracks.length > 0) {
         homeRemixTracks = homeMixTracks.slice(0, 5);
       }
 
-      const initialDeck = filterTrackList([...localTracks, ...homeRemixTracks, ...homeMixTracks]);
+      const initialDeck = filterTrackList([...homePopTracks, ...homeRemixTracks, ...localTracks, ...homeMixTracks]);
       let starterTrack = initialDeck[0] || null;
 
       if (settings.resumeLast && recentTracks.length > 0) {
