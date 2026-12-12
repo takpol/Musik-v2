@@ -107,8 +107,8 @@
       z-index: 20;
       padding: calc(14px + var(--safe-top)) 16px 10px;
       background: rgba(8, 8, 10, 0.78);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(255, 255, 255, 0.04);
       flex-shrink: 0;
     }
@@ -613,6 +613,7 @@
       border: 1px solid transparent;
       cursor: pointer;
       overflow: hidden;
+      contain: layout style;
       transition: background 0.18s ease, border-color 0.25s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -1357,8 +1358,8 @@
       z-index: 32;
       border-radius: 99px;
       background: rgba(15, 15, 21, 0.90);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.15);
       box-shadow:
         0 12px 30px rgba(0, 0, 0, 0.72),
@@ -1670,8 +1671,8 @@
       padding-bottom: var(--safe-bottom);
       z-index: 35;
       background: rgba(10, 10, 13, 0.9);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid rgba(255, 255, 255, 0.06);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -1819,11 +1820,14 @@
 
     .vis-bar {
       width: 4px;
-      height: 4px;
+      height: 32px;
       border-radius: 3px;
       background: linear-gradient(180deg, #ffffff 0%, rgb(var(--dynamic-rgb)) 100%);
       opacity: 0.88;
-      transition: height 0.07s ease-out, background 0.5s ease;
+      transform-origin: bottom center;
+      transform: scaleY(0.14);
+      will-change: transform;
+      transition: background 0.5s ease;
     }
 
     .np-meta-row {
@@ -2213,21 +2217,27 @@
           <button class="chip glass-touch" data-mood="Remix">Remix</button>
         </div>
 
-        <div class="local-banner">
-          <div class="local-banner-left">
-            <div class="local-banner-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-                <circle cx="12" cy="14" r="2.2" />
-                <path d="M14.2 14V9.8l2.6-.7" />
-              </svg>
+        <div class="local-banner" style="flex-direction:column; align-items:stretch; gap:10px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+            <div class="local-banner-left">
+              <div class="local-banner-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                  <circle cx="12" cy="14" r="2.2" />
+                  <path d="M14.2 14V9.8l2.6-.7" />
+                </svg>
+              </div>
+              <div class="local-banner-info">
+                <span class="local-banner-title">Musik Offline dari HP</span>
+                <span class="local-banner-sub" id="localCountText">Impor MP3 / M4A / MP4 hingga 200 MB</span>
+              </div>
             </div>
-            <div class="local-banner-info">
-              <span class="local-banner-title">Musik Offline dari HP</span>
-              <span class="local-banner-sub" id="localCountText">Impor MP3 / M4A hingga 200 MB per file</span>
-            </div>
+            <label for="audioFileInput" class="pill-action-btn glass-touch" id="btnImportHome" role="button" tabindex="0">+ Audio</label>
           </div>
-          <label for="audioFileAnyInput" class="pill-action-btn glass-touch" id="btnImportHome" role="button" tabindex="0">+ Tambah</label>
+          <div style="display:flex; gap:8px;">
+            <label for="audioFileAnyInput" class="seg-btn" id="btnImportAnyHome" role="button" tabindex="0" style="flex:1; text-align:center; padding:7px 10px; font-size:12px; cursor:pointer;">&#128194; Semua File (MP3/Folder)</label>
+            <button type="button" class="seg-btn" id="btnScanHomeMusic" style="flex:1; text-align:center; padding:7px 10px; font-size:12px;">&#128269; Scan Otomatis HP</button>
+          </div>
         </div>
 
         <div class="sec-header">
@@ -2275,9 +2285,12 @@
 
       <!-- VIEW 3: KOLEKSI -->
       <section class="view-section" id="viewKoleksi">
-        <div class="sec-header">
+        <div class="sec-header" style="flex-wrap:wrap; gap:8px;">
           <h2 class="sec-title">Koleksi Musik</h2>
-          <label for="audioFileAnyInput" class="pill-action-btn glass-touch" id="btnImportLibrary" role="button" tabindex="0">+ Tambah Lagu dari HP</label>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <label for="audioFileAnyInput" class="seg-btn" id="btnImportAnyLibrary" role="button" tabindex="0" style="padding:7px 10px; font-size:12px; cursor:pointer;">Semua File</label>
+            <label for="audioFileInput" class="pill-action-btn glass-touch" id="btnImportLibrary" role="button" tabindex="0">+ Audio HP</label>
+          </div>
         </div>
 
         <div class="chips-row" id="libraryFilterChips">
@@ -2972,8 +2985,8 @@
     </div>
 
     <!-- Native Label-Linked File Inputs (Dual Mode: Standard Audio + Unfiltered Android System DocumentsUI) -->
-    <input type="file" id="audioFileAnyInput" class="apk-native-file-input" multiple />
-    <input type="file" id="audioFileInput" class="apk-native-file-input" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.opus,.3gp" multiple />
+    <input type="file" id="audioFileAnyInput" class="apk-native-file-input" accept="*/*" multiple />
+    <input type="file" id="audioFileInput" class="apk-native-file-input" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.opus,.3gp,.mp4,video/mp4,application/octet-stream" multiple />
     <input type="file" id="avatarFileInput" class="apk-native-file-input" accept="image/*" />
     <input type="file" id="backupFileInput" class="apk-native-file-input" accept=".json,application/json,text/plain" />
 
@@ -3715,6 +3728,22 @@
       }
     }
 
+    async function pickNativeAnyFilesFromPhone() {
+      const plugin = getNativeMediaPlugin();
+      if (!plugin) return false;
+      try {
+        const fn = typeof plugin.pickAnyFiles === 'function' ? plugin.pickAnyFiles : plugin.pickAudioFiles;
+        const res = await fn.call(plugin);
+        const tracks = (res && res.tracks) || [];
+        if (tracks.length > 0) {
+          await persistNativeTracks(tracks, false);
+        }
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
     async function scanPhoneMusicLibrary(silent = false) {
       const plugin = getNativeMediaPlugin();
       if (!plugin) {
@@ -3752,6 +3781,7 @@
       let skippedOversize = 0;
 
       for (let i = 0; i < fileList.length; i++) {
+        if (i > 0) await new Promise(r => setTimeout(r, 0));
         const file = fileList[i];
         if (!file) continue;
 
@@ -4809,6 +4839,40 @@
       }
     }
 
+    const saavnUrlCache = new Map();
+
+    async function searchPopFull(query) {
+      const cleanQuery = (query || '').trim();
+      if (!cleanQuery) return null;
+      if (saavnUrlCache.has(cleanQuery)) return saavnUrlCache.get(cleanQuery);
+
+      const endpoints = [
+        `https://saavn.dev/api/search/songs?query=${encodeURIComponent(cleanQuery)}&limit=1`,
+        `https://saavn.sumit.co/api/search/songs?query=${encodeURIComponent(cleanQuery)}&limit=1`
+      ];
+
+      try {
+        const bestUrl = await Promise.any(endpoints.map(async ep => {
+          const res = await fetchWithTimeout(ep, 2600);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const json = await res.json();
+          const song = json?.data?.results?.[0];
+          if (!song || !Array.isArray(song.downloadUrl) || song.downloadUrl.length === 0) {
+            throw new Error('No stream');
+          }
+          // Ambil kualitas tertinggi (320kbps atau 160kbps)
+          const best = song.downloadUrl[song.downloadUrl.length - 1];
+          const url = best && (best.url || best.link);
+          if (!url) throw new Error('Empty URL');
+          return url;
+        }));
+        saavnUrlCache.set(cleanQuery, bestUrl);
+        return bestUrl;
+      } catch (_) {
+        return null;
+      }
+    }
+
     async function findYoutubeId(query) {
       const cleanQuery = (query || '').trim();
       if (!cleanQuery) return null;
@@ -4816,38 +4880,35 @@
 
       const mirrors = [
         'https://pipedapi.kavin.rocks',
-        'https://pipedapi.garudalinux.org',
-        'https://kavin.rocks',
-        'https://garudalinux.org'
+        'https://pipedapi.garudalinux.org'
       ];
 
-      for (const host of mirrors) {
-        try {
+      try {
+        const vid = await Promise.any(mirrors.map(async host => {
           const res = await fetchWithTimeout(
             `${host}/search?q=${encodeURIComponent(cleanQuery)}&filter=music_songs`,
-            4200
+            2800
           );
-          if (!res.ok) continue;
+          if (!res.ok) throw new Error('HTTP ' + res.status);
           const ctype = res.headers.get('content-type') || '';
-          if (!ctype.includes('application/json')) continue;
+          if (!ctype.includes('application/json')) throw new Error('Non-JSON');
           const data = await res.json();
           const item = (data.items || []).find(it => it && it.url && it.url.includes('v='));
-          if (item && item.url) {
-            const vid = item.url.split('v=')[1].split('&')[0];
-            if (vid) {
-              ytIdCache.set(cleanQuery, vid);
-              return vid;
-            }
-          }
-        } catch (_) {}
-      }
+          if (!item || !item.url) throw new Error('No video');
+          const extracted = item.url.split('v=')[1].split('&')[0];
+          if (!extracted) throw new Error('Empty ID');
+          return extracted;
+        }));
+        ytIdCache.set(cleanQuery, vid);
+        return vid;
+      } catch (_) {}
 
       const ytKey = (settings.youtubeApiKey || ARYA_API_CONFIG.youtubeApiKey || '').trim();
       if (ytKey) {
         try {
           const ytRes = await fetchWithTimeout(
             `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=1&q=${encodeURIComponent(cleanQuery)}&key=${encodeURIComponent(ytKey)}`,
-            4500
+            2800
           );
           if (ytRes.ok) {
             const ytJson = await ytRes.json();
@@ -4863,12 +4924,13 @@
       return null;
     }
 
-    (function installYouTubeBridgeHook() {
+    (function installFullAudioBridgeHook() {
       const origPlay = HTMLAudioElement.prototype.play;
       const origPause = HTMLAudioElement.prototype.pause;
 
       HTMLAudioElement.prototype.play = async function() {
-        if (this.src && this.src.includes('apple.com')) {
+        if (this.src && this.src.includes('apple.com') && !this.dataset.saavnChecked) {
+          this.dataset.saavnChecked = '1';
           const trackTitle = (currentTrack && currentTrack.title) ? currentTrack.title : '';
           const trackArtist = (currentTrack && currentTrack.artist) ? currentTrack.artist : '';
           const fallbackEl = document.querySelector('#npTitle, #miniTitle, .track-row.playing .track-title');
@@ -4876,30 +4938,46 @@
             ? `${trackTitle} ${trackArtist}`.trim()
             : (fallbackEl ? fallbackEl.textContent.trim() : '');
 
-          if (query && ytReady && ytPlayer) {
-            activeYtMode = true;
-            this.muted = true;
-            if (query !== lastYtQuery) {
-              lastYtQuery = query;
-              const vid = await findYoutubeId(query);
-              if (vid && ytPlayer && ytPlayer.loadVideoById) {
-                ytPlayer.loadVideoById(vid);
-                if (currentTrack && currentTrack.source === '30s') {
-                  currentTrack.source = 'FULL';
-                  updatePlayerUI();
-                }
-                return Promise.resolve();
-              } else {
-                // Fallback to 30s preview unmuted if no YT video ID found
-                activeYtMode = false;
-                this.muted = false;
+          if (query) {
+            // 1. Coba ambil Full Audio langsung dari Saavn API (320kbps / 160kbps, timeout cepat 2.6 detik)
+            const popUrl = await searchPopFull(query);
+            if (popUrl) {
+              activeYtMode = false;
+              this.muted = false;
+              this.src = popUrl;
+              if (currentTrack) {
+                currentTrack.streamUrl = popUrl;
+                if (currentTrack.source === '30s') currentTrack.source = 'FULL';
+                updatePlayerUI();
               }
-            } else {
-              if (ytPlayer && ytPlayer.playVideo) ytPlayer.playVideo();
-              return Promise.resolve();
+              return origPlay.apply(this, arguments);
+            }
+
+            // 2. Fallback ke YouTube IFrame Bridge jika Saavn tidak punya lagunya
+            if (ytReady && ytPlayer) {
+              activeYtMode = true;
+              this.muted = true;
+              if (query !== lastYtQuery) {
+                lastYtQuery = query;
+                const vid = await findYoutubeId(query);
+                if (vid && ytPlayer && ytPlayer.loadVideoById) {
+                  ytPlayer.loadVideoById(vid);
+                  if (currentTrack && currentTrack.source === '30s') {
+                    currentTrack.source = 'FULL';
+                    updatePlayerUI();
+                  }
+                  return Promise.resolve();
+                } else {
+                  activeYtMode = false;
+                  this.muted = false;
+                }
+              } else {
+                if (ytPlayer && ytPlayer.playVideo) ytPlayer.playVideo();
+                return Promise.resolve();
+              }
             }
           }
-        } else {
+        } else if (!this.src || !this.src.includes('apple.com')) {
           activeYtMode = false;
           this.muted = false;
           if (ytReady && ytPlayer && ytPlayer.pauseVideo) {
@@ -4996,6 +5074,8 @@
       stopAllPlayers();
       delete streamAudio.dataset.upgraded;
       delete localAudio.dataset.upgraded;
+      delete streamAudio.dataset.saavnChecked;
+      delete localAudio.dataset.saavnChecked;
 
       const isLocal = track.source === 'LOKAL';
       activeAudio = isLocal ? localAudio : streamAudio;
@@ -5279,6 +5359,7 @@
       const bigPauseSVG = `<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`;
       const bigPlaySVG = `<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" style="margin-left:3px;"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
 
+      if (typeof scheduleVisualizer === 'function') scheduleVisualizer();
       document.getElementById('btnMiniPlayPause').innerHTML = isPlaying ? pauseSVG : playSVG;
       const deckPlayBtn = document.getElementById('btnIslandDeckPlay');
       if (deckPlayBtn) deckPlayBtn.innerHTML = isPlaying ? pauseSVG : playSVG;
@@ -5593,10 +5674,23 @@
       });
     });
 
-    const scanBtn = document.getElementById('btnScanPhoneMusic');
-    if (scanBtn) {
-      scanBtn.addEventListener('click', () => scanPhoneMusicLibrary(false));
-    }
+    ['btnImportAnyHome', 'btnImportAnyLibrary'].forEach(btnId => {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.addEventListener('click', async e => {
+        if (getNativeMediaPlugin()) {
+          e.preventDefault();
+          await pickNativeAnyFilesFromPhone();
+        }
+      });
+    });
+
+    ['btnScanPhoneMusic', 'btnScanHomeMusic'].forEach(btnId => {
+      const scanBtn = document.getElementById(btnId);
+      if (scanBtn) {
+        scanBtn.addEventListener('click', () => scanPhoneMusicLibrary(false));
+      }
+    });
     document.getElementById('playlistModal').addEventListener('click', e => {
       if (e.target.id === 'playlistModal') e.target.classList.remove('open');
     });
@@ -5924,6 +6018,7 @@
       e.stopPropagation();
       setDynamicIslandExpanded(false);
       nowPlayingSheet.classList.add('open');
+      if (typeof scheduleVisualizer === 'function') scheduleVisualizer();
       armBackTrap();
     });
 
@@ -6273,8 +6368,27 @@
     const npPlayHalo = document.getElementById('npPlayHalo');
     const npArtBox = document.getElementById('npArtBox');
 
-    function animateVisualizer() {
-      if (isPlaying && nowPlayingSheet.classList.contains('open')) {
+    let visRafId = null;
+    let lastVisFrame = 0;
+
+    function resetVisualizerIdle() {
+      for (let i = 0; i < visBars.length; i++) {
+        visBars[i].style.transform = 'scaleY(0.14)';
+      }
+      npPlayHalo.style.transform = 'scale(0.95)';
+      npPlayHalo.style.opacity = '0.35';
+      npArtBox.style.transform = 'scale(1)';
+    }
+
+    function animateVisualizer(now) {
+      if (!isPlaying || !nowPlayingSheet.classList.contains('open')) {
+        visRafId = null;
+        resetVisualizerIdle();
+        return;
+      }
+
+      if (!now || now - lastVisFrame >= 32) {
+        lastVisFrame = now || performance.now();
         let hasLiveFFT = false;
         let bassEnergy = 0;
 
@@ -6288,7 +6402,7 @@
           }
         }
 
-        const t = (activeAudio.currentTime || performance.now() / 1000) * 6.5 * (settings.speed || 1);
+        const t = (activeAudio.currentTime || lastVisFrame / 1000) * 6.5 * (settings.speed || 1);
         if (!hasLiveFFT) {
           bassEnergy = Math.pow(Math.abs(Math.sin(t * 1.4)), 2.2) * 0.85;
         }
@@ -6304,22 +6418,30 @@
             const wave2 = Math.abs(Math.cos(t * 0.85 - i * 0.35));
             norm = (wave1 * 0.6 + wave2 * 0.4) * (0.45 + centerDist * 0.55);
           }
-          const h = 4 + norm * 28;
-          visBars[i].style.height = `${h.toFixed(1)}px`;
+          const scale = 0.14 + norm * 0.86;
+          visBars[i].style.transform = `scaleY(${scale.toFixed(3)})`;
         }
 
         const haloScale = 0.96 + bassEnergy * 0.34;
         npPlayHalo.style.transform = `scale(${haloScale.toFixed(3)})`;
         npPlayHalo.style.opacity = (0.35 + bassEnergy * 0.55).toFixed(2);
         npArtBox.style.transform = `scale(${(1.01 + bassEnergy * 0.035).toFixed(3)})`;
-      } else {
-        npPlayHalo.style.transform = 'scale(0.95)';
-        npPlayHalo.style.opacity = '0.35';
-        npArtBox.style.transform = 'scale(1)';
       }
-      requestAnimationFrame(animateVisualizer);
+
+      visRafId = requestAnimationFrame(animateVisualizer);
     }
-    requestAnimationFrame(animateVisualizer);
+
+    function scheduleVisualizer() {
+      if (isPlaying && nowPlayingSheet.classList.contains('open')) {
+        if (!visRafId) {
+          visRafId = requestAnimationFrame(animateVisualizer);
+        }
+      } else if (visRafId) {
+        cancelAnimationFrame(visRafId);
+        visRafId = null;
+        resetVisualizerIdle();
+      }
+    }
 
     // 3-Dot Track Context Menu
     const trackMenuModal = document.getElementById('trackMenuModal');
