@@ -3,11 +3,60 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0B0B0C" />
+  <meta name="theme-color" content="#0B0B0C" id="meta-theme-color" />
+  <meta name="msapplication-navbutton-color" content="#0B0B0C" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Arya Music</title>
+
+  <!-- Fetch Interceptor untuk Mengalihkan Audius Trending ke Cloudflare Worker -->
+  <script>
+  (function() {
+    const DEFAULT_PLACEHOLDER = "https://GANTI_DENGAN_URL_WORKER_KAMU.workers.dev";
+    const origFetch = window.fetch;
+
+    window.fetch = async function(resource, config) {
+      const urlStr = typeof resource === "string" ? resource : (resource?.url || "");
+      let savedWorker = "";
+      try {
+        savedWorker = (localStorage.getItem("arya_worker_url") || "").trim().replace(/\/$/, "");
+      } catch (e) {}
+
+      const MY_WORKER = savedWorker || DEFAULT_PLACEHOLDER;
+
+      // Cegat panggilan Beranda (Audius trending) dan alihkan ke /trending Worker kamu
+      if (urlStr.includes("audius.co") && urlStr.includes("trending")) {
+        if (MY_WORKER && !MY_WORKER.includes("GANTI_DENGAN_URL_WORKER_KAMU")) {
+          try {
+            const res = await origFetch(`${MY_WORKER}/trending`);
+            const json = await res.json();
+            // Ubah ke format yang langsung dibaca oleh daftar Beranda
+            const formatted = (json.results || []).map(t => ({
+              id: t.id,
+              title: t.title,
+              user: { name: t.artist },
+              artwork: { "480x480": t.artwork, "150x150": t.artwork },
+              streamUrl: t.streamUrl,
+              duration: t.duration
+            }));
+            if (formatted.length > 0) {
+              return new Response(JSON.stringify({ data: formatted }), {
+                status: 200,
+                headers: { "Content-Type": "application/json" }
+              });
+            }
+          } catch (err) {
+            // Fallback otomatis ke jalur asli jika Worker belum aktif
+          }
+        }
+      }
+
+      return origFetch.apply(this, arguments);
+    };
+  })();
+  </script>
+
   <style>
     :root {
       --bg-main: #0B0B0C;
@@ -15,7 +64,7 @@
       --bg-card: linear-gradient(160deg, rgba(31, 31, 38, 0.90), rgba(17, 17, 21, 0.96));
       --bg-glass: rgba(19, 19, 24, 0.94);
       --border-glass: rgba(255, 255, 255, 0.08);
-      --border-bright: rgba(255, 255, 255, 0.15);
+      --border-bright: rgba(255, 255, 255, 0.16);
       --text-primary: #F5F5F7;
       --text-secondary: #9898A3;
       --accent: #F59E0B;
@@ -23,6 +72,7 @@
       --accent-glow: rgba(245, 158, 11, 0.36);
       --remix-badge: #38BDF8;
       --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
       --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -47,14 +97,57 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Efek Tekan Tombol & Kartu */
-    .pressable {
-      transition: transform 0.18s var(--ease-spring), background-color 0.22s var(--ease-smooth), opacity 0.2s ease, border-color 0.22s ease;
-      cursor: pointer;
+    /* Status Bar Shield agar menyatu mulus dengan tema gelap aplikasi */
+    .status-bar-shield {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--safe-top) + 6px);
+      background: linear-gradient(to bottom, #0B0B0C 65%, rgba(11, 11, 12, 0));
+      z-index: 35;
+      pointer-events: none;
     }
-    .pressable:active {
-      transform: scale(0.95);
-      opacity: 0.88;
+
+    /* Efek Interaksi Tombol & Kartu saat Ditekan */
+    .pressable {
+      position: relative;
+      overflow: hidden;
+      transition:
+        transform 0.28s var(--ease-bounce),
+        background-color 0.24s var(--ease-smooth),
+        border-color 0.24s var(--ease-smooth),
+        box-shadow 0.24s var(--ease-smooth),
+        opacity 0.2s ease;
+      cursor: pointer;
+      will-change: transform;
+    }
+    .pressable::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(circle at center, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 72%);
+      opacity: 0;
+      transform: scale(0.65);
+      transition: opacity 0.35s ease, transform 0.35s var(--ease-spring);
+      pointer-events: none;
+    }
+    .pressable:active,
+    .pressable.is-pressed {
+      transform: scale(0.94);
+      opacity: 0.92;
+    }
+    .pressable:active::after,
+    .pressable.is-pressed::after {
+      opacity: 1;
+      transform: scale(1.15);
+      transition: opacity 0.08s ease, transform 0.16s ease;
+    }
+    .featured-card.pressable:active,
+    .mix-card.pressable:active,
+    .track-row.pressable:active {
+      transform: scale(0.972);
     }
 
     /* Loading Screen Profesional */
@@ -62,61 +155,107 @@
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: radial-gradient(circle at 50% 35%, #201A10 0%, #0B0B0C 72%);
+      background: radial-gradient(circle at 50% 36%, #241C11 0%, #0E0E11 52%, #0B0B0C 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 16px;
-      transition: opacity 0.42s var(--ease-smooth), visibility 0.42s ease, transform 0.42s var(--ease-spring);
+      gap: 18px;
+      padding: 24px;
+      transition:
+        opacity 0.55s var(--ease-spring),
+        visibility 0.55s ease,
+        transform 0.55s var(--ease-spring),
+        filter 0.55s ease;
     }
     #splash-screen.hidden {
       opacity: 0;
       visibility: hidden;
-      transform: scale(1.03);
+      transform: scale(1.04);
+      filter: blur(8px);
       pointer-events: none;
+    }
+    .splash-logo-ring {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, rgba(44, 35, 22, 0.95), rgba(18, 18, 22, 0.98));
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65), 0 0 36px rgba(245, 158, 11, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: splashFloat 2.4s ease-in-out infinite alternate;
+    }
+    @keyframes splashFloat {
+      from { transform: translateY(0px); }
+      to { transform: translateY(-5px); }
     }
     .equalizer {
       display: flex;
       align-items: flex-end;
-      gap: 6px;
-      height: 42px;
-      padding: 10px 16px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border-glass);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      gap: 5px;
+      height: 32px;
     }
     .equalizer span {
-      width: 5px;
-      background: linear-gradient(180deg, #FBBF24, #F59E0B);
+      width: 4.5px;
+      background: linear-gradient(180deg, #FDE68A, #F59E0B);
       border-radius: 99px;
-      animation: eqPulse 0.82s var(--ease-spring) infinite alternate;
+      animation: eqPulse 0.78s var(--ease-spring) infinite alternate;
     }
-    .equalizer span:nth-child(1) { height: 14px; animation-delay: 0.00s; }
-    .equalizer span:nth-child(2) { height: 30px; animation-delay: 0.16s; }
-    .equalizer span:nth-child(3) { height: 18px; animation-delay: 0.32s; }
-    .equalizer span:nth-child(4) { height: 28px; animation-delay: 0.10s; }
+    .equalizer span:nth-child(1) { height: 12px; animation-delay: 0.00s; }
+    .equalizer span:nth-child(2) { height: 26px; animation-delay: 0.14s; }
+    .equalizer span:nth-child(3) { height: 32px; animation-delay: 0.28s; }
+    .equalizer span:nth-child(4) { height: 20px; animation-delay: 0.10s; }
+    .equalizer span:nth-child(5) { height: 14px; animation-delay: 0.22s; }
     @keyframes eqPulse {
-      from { transform: scaleY(0.32); opacity: 0.55; }
+      from { transform: scaleY(0.3); opacity: 0.55; }
       to { transform: scaleY(1); opacity: 1; }
     }
+    .splash-brand-wrap {
+      text-align: center;
+    }
     .splash-title {
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      background: linear-gradient(180deg, #FFFFFF 20%, #D4D4DC 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 5px;
     }
     .splash-sub {
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--text-secondary);
-      margin-top: -8px;
+      transition: opacity 0.25s ease;
+    }
+    .splash-loader-bar {
+      width: 150px;
+      height: 3.5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-top: 2px;
+    }
+    .splash-loader-fill {
+      width: 42%;
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #F59E0B, #FBBF24);
+      animation: splashSlide 1.15s var(--ease-spring) infinite alternate;
+    }
+    @keyframes splashSlide {
+      from { transform: translateX(-20%); width: 35%; }
+      to { transform: translateX(165%); width: 55%; }
     }
 
-    /* App Shell & Halaman Scroll */
+    /* App Shell & Navigasi Halaman Mulus */
     .app-shell {
       position: relative;
       height: 100%;
       width: 100%;
+      overflow: hidden;
     }
 
     .page-view {
@@ -129,21 +268,30 @@
       -webkit-overflow-scrolling: touch;
       scroll-behavior: smooth;
       overscroll-behavior-y: contain;
+      will-change: transform, opacity;
       opacity: 0;
-      transform: translateY(12px) scale(0.99);
+      transform: translate3d(0, 14px, 0) scale(0.988);
       pointer-events: none;
-      transition: opacity 0.28s var(--ease-spring), transform 0.34s var(--ease-spring);
+      transition:
+        opacity 0.36s var(--ease-spring),
+        transform 0.44s var(--ease-spring);
+    }
+    .page-view.slide-from-right {
+      transform: translate3d(22px, 0, 0) scale(0.99);
+    }
+    .page-view.slide-from-left {
+      transform: translate3d(-22px, 0, 0) scale(0.99);
     }
     .page-view.active {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: translate3d(0, 0, 0) scale(1);
       pointer-events: auto;
     }
     .page-view::-webkit-scrollbar {
       display: none;
     }
 
-    /* HEADER UTAMA BERANDA (Sesuai UI Sebelumnya, Dirapikan) */
+    /* HEADER UTAMA BERANDA */
     .home-header {
       display: flex;
       align-items: center;
@@ -215,29 +363,34 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       flex-shrink: 0;
     }
     .header-icon-btn {
       width: 40px;
       height: 40px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.045);
       border: 1px solid var(--border-glass);
       color: var(--text-primary);
       display: grid;
       place-items: center;
     }
 
-    /* Sticky Mood Filter Bar di Bawah Header */
+    /* Sticky Mood Filter Bar dengan Efek Glass Dinamis saat Scroll */
     .sticky-chips-wrap {
       position: sticky;
       top: 0;
       z-index: 25;
-      background: linear-gradient(to bottom, rgba(11, 11, 12, 0.98) 78%, rgba(11, 11, 12, 0));
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: linear-gradient(to bottom, rgba(11, 11, 12, 0.96) 76%, rgba(11, 11, 12, 0));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       padding: 4px 0 12px;
+      transition: box-shadow 0.3s ease, background-color 0.3s ease;
+    }
+    .sticky-chips-wrap.scrolled {
+      background: rgba(11, 11, 12, 0.92);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
     }
     .chips-bar {
       display: flex;
@@ -245,6 +398,8 @@
       gap: 9px;
       padding: 2px 16px;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
       scrollbar-width: none;
     }
     .chips-bar::-webkit-scrollbar {
@@ -260,13 +415,14 @@
       font-size: 13px;
       font-weight: 600;
       line-height: 1;
-      transition: all 0.24s var(--ease-spring);
+      transition: all 0.3s var(--ease-spring);
     }
     .chip.active {
       background: #FFFFFF;
       color: #0B0B0C;
       border-color: #FFFFFF;
-      box-shadow: 0 4px 14px rgba(255, 255, 255, 0.16);
+      box-shadow: 0 4px 16px rgba(255, 255, 255, 0.18);
+      transform: translateY(-1px);
     }
 
     /* Section & Grid */
@@ -288,10 +444,11 @@
       font-size: 12.5px;
       color: var(--text-secondary);
       font-weight: 500;
-      padding: 4px 6px;
+      padding: 4px 8px;
+      border-radius: 99px;
     }
 
-    /* Kartu Pilihan Hari Ini (20px Rounded + Gradasi + Floating Play Badge) */
+    /* Kartu Pilihan Hari Ini */
     .featured-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -306,7 +463,7 @@
       border-radius: 20px;
       padding: 10px;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
-      animation: fadeSlideUp 0.36s var(--ease-spring) both;
+      animation: fadeSlideUp 0.45s var(--ease-spring) both;
     }
     .featured-cover-wrap {
       position: relative;
@@ -322,10 +479,10 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      transition: transform 0.45s var(--ease-spring);
+      transition: transform 0.5s var(--ease-spring);
     }
     .featured-card:active .featured-cover-wrap img {
-      transform: scale(1.05);
+      transform: scale(1.06);
     }
     .badge-genre {
       position: absolute;
@@ -359,6 +516,13 @@
       display: grid;
       place-items: center;
       color: #FFFFFF;
+      transition: transform 0.25s var(--ease-bounce), background-color 0.2s ease;
+    }
+    .featured-card:active .card-play-fab,
+    .mix-card:active .card-play-fab {
+      transform: scale(1.1);
+      background: var(--accent);
+      color: #0B0B0C;
     }
     .featured-title {
       font-size: 13.5px;
@@ -381,6 +545,9 @@
       display: flex;
       gap: 12px;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+      scroll-snap-type: x proximity;
       padding-bottom: 4px;
       scrollbar-width: none;
     }
@@ -390,11 +557,12 @@
     .mix-card {
       flex: 0 0 144px;
       min-width: 0;
+      scroll-snap-align: start;
       background: var(--bg-card);
       border: 1px solid var(--border-glass);
       border-radius: 20px;
       padding: 9px;
-      animation: fadeSlideUp 0.38s var(--ease-spring) both;
+      animation: fadeSlideUp 0.45s var(--ease-spring) both;
     }
 
     /* Daftar Lagu Vertikal dengan Tombol Menu (⋮) & Play (▶) */
@@ -413,12 +581,13 @@
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border-glass);
-      animation: fadeSlideUp 0.34s var(--ease-spring) both;
+      animation: fadeSlideUp 0.42s var(--ease-spring) both;
       min-width: 0;
     }
     .track-row.playing {
-      border-color: rgba(245, 158, 11, 0.48);
-      background: linear-gradient(90deg, rgba(245, 158, 11, 0.13), var(--bg-surface));
+      border-color: rgba(245, 158, 11, 0.52);
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.14), var(--bg-surface));
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.08);
     }
     .track-thumb {
       width: 50px;
@@ -440,6 +609,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       margin-bottom: 4px;
+      transition: color 0.25s ease;
     }
     .track-row.playing .track-title {
       color: var(--accent);
@@ -507,18 +677,25 @@
       background: var(--accent);
       border-color: var(--accent);
       color: #0B0B0C;
+      box-shadow: 0 4px 12px var(--accent-glow);
     }
 
     @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
     }
 
     /* Skeleton Loading */
     .skeleton {
-      background: linear-gradient(90deg, #16161B 25%, #23232B 50%, #16161B 75%);
+      background: linear-gradient(90deg, #16161B 25%, #24242D 50%, #16161B 75%);
       background-size: 200% 100%;
-      animation: shimmer 1.25s infinite linear;
+      animation: shimmer 1.3s infinite linear;
       border-radius: 12px;
     }
     @keyframes shimmer {
@@ -599,6 +776,11 @@
       border-radius: 16px;
       padding: 11px 14px;
       margin-bottom: 10px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .search-input-box:focus-within {
+      border-color: rgba(245, 158, 11, 0.5);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.12);
     }
     .search-input-box input {
       flex: 1;
@@ -672,6 +854,7 @@
       display: grid;
       place-items: center;
       flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.28);
     }
     .stats-grid {
       display: grid;
@@ -732,6 +915,10 @@
       font-size: 13px;
       outline: none;
       user-select: text;
+      transition: border-color 0.2s ease;
+    }
+    .settings-input:focus {
+      border-color: var(--accent);
     }
     .settings-save-btn {
       padding: 0 16px;
@@ -744,7 +931,7 @@
       flex-shrink: 0;
     }
 
-    /* Floating Mini Player */
+    /* FLOATING MINI PLAYER DENGAN ANIMASI & RESPONSIVITAS HALUS */
     .mini-player {
       position: fixed;
       left: 14px;
@@ -754,21 +941,25 @@
       height: 64px;
       border-radius: 999px;
       background: var(--bg-glass);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
       border: 1px solid var(--border-bright);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.68);
       display: flex;
       align-items: center;
       padding: 6px 8px 6px 10px;
       gap: 10px;
-      transform: translateY(150%);
+      transform: translate3d(0, 145%, 0) scale(0.95);
       opacity: 0;
-      transition: transform 0.42s var(--ease-spring), opacity 0.3s ease;
+      will-change: transform, opacity;
+      transition:
+        transform 0.48s var(--ease-spring),
+        opacity 0.34s ease,
+        border-color 0.25s ease;
       overflow: hidden;
     }
     .mini-player.visible {
-      transform: translateY(0);
+      transform: translate3d(0, 0, 0) scale(1);
       opacity: 1;
     }
     .mini-art {
@@ -778,10 +969,12 @@
       object-fit: cover;
       flex-shrink: 0;
       background: #232329;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      animation: spinSlow 18s linear infinite;
+      animation-play-state: paused;
     }
     .mini-art.spinning {
-      animation: spinSlow 16s linear infinite;
+      animation-play-state: running;
     }
     @keyframes spinSlow {
       to { transform: rotate(360deg); }
@@ -844,31 +1037,45 @@
     .mini-progress-fill {
       height: 100%;
       width: 0%;
-      background: var(--accent);
-      transition: width 0.2s linear;
+      background: linear-gradient(90deg, #F59E0B, #FBBF24);
+      transition: width 0.18s linear;
     }
 
-    /* Full Screen Player */
+    /* Spinner Buffering Audio */
+    .btn-spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spinSlow 0.7s linear infinite;
+    }
+
+    /* FULL SCREEN PLAYER DENGAN GESTUR DRAG & ANIMASI DINAMIS */
     .full-player {
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: linear-gradient(180deg, #1E1A13 0%, #0B0B0C 58%);
+      background: radial-gradient(circle at 50% 24%, #2B2112 0%, #151310 42%, #0B0B0C 82%);
       padding: calc(var(--safe-top) + 16px) 24px calc(30px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transform: translateY(100%);
-      transition: transform 0.42s var(--ease-spring);
+      will-change: transform;
+      transform: translate3d(0, 100%, 0);
+      transition: transform 0.46s var(--ease-spring);
     }
     .full-player.open {
-      transform: translateY(0);
+      transform: translate3d(0, 0, 0);
+    }
+    .full-player.dragging {
+      transition: none !important;
     }
     .fp-handle {
-      width: 40px;
-      height: 4px;
+      width: 42px;
+      height: 4.5px;
       border-radius: 99px;
-      background: rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.26);
       margin: 0 auto 12px;
     }
     .fp-top {
@@ -876,16 +1083,45 @@
       align-items: center;
       justify-content: space-between;
     }
-    .fp-artwork {
+    .fp-artwork-stage {
+      position: relative;
       width: 100%;
       max-width: 310px;
       aspect-ratio: 1 / 1;
+      margin: 12px auto;
+      display: grid;
+      place-items: center;
+    }
+    .fp-artwork-glow {
+      position: absolute;
+      inset: 14px;
+      border-radius: 28px;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.35), transparent 70%);
+      filter: blur(24px);
+      opacity: 0.4;
+      transform: scale(0.9);
+      transition: opacity 0.45s ease, transform 0.45s var(--ease-spring);
+      pointer-events: none;
+    }
+    .fp-artwork-stage.playing .fp-artwork-glow {
+      opacity: 0.95;
+      transform: scale(1.06);
+    }
+    .fp-artwork {
+      position: relative;
+      width: 100%;
+      height: 100%;
       border-radius: 24px;
       object-fit: cover;
-      margin: 12px auto;
-      box-shadow: 0 24px 52px rgba(0, 0, 0, 0.68);
-      border: 1px solid var(--border-glass);
+      box-shadow: 0 24px 52px rgba(0, 0, 0, 0.72);
+      border: 1px solid var(--border-bright);
       background: #1C1C21;
+      transform: scale(0.93);
+      transition: transform 0.45s var(--ease-spring), box-shadow 0.45s ease;
+    }
+    .fp-artwork-stage.playing .fp-artwork {
+      transform: scale(1);
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.8);
     }
     .fp-meta-row {
       display: flex;
@@ -932,13 +1168,15 @@
       width: 100%;
       accent-color: var(--accent);
       margin: 16px 0 6px;
-      height: 5px;
+      height: 6px;
+      cursor: pointer;
     }
     .fp-times {
       display: flex;
       justify-content: space-between;
       font-size: 11.5px;
       color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
     }
     .fp-controls {
       display: flex;
@@ -971,7 +1209,7 @@
       color: #FFF;
       display: grid;
       place-items: center;
-      box-shadow: 0 8px 26px var(--accent-glow);
+      box-shadow: 0 10px 28px var(--accent-glow);
     }
 
     /* Action Sheet Modal untuk Tombol Titik Tiga (⋮) */
@@ -980,10 +1218,11 @@
       inset: 0;
       z-index: 80;
       background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(6px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       opacity: 0;
       visibility: hidden;
-      transition: opacity 0.25s ease, visibility 0.25s ease;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
     }
     .sheet-backdrop.open {
       opacity: 1;
@@ -999,11 +1238,12 @@
       border: 1px solid var(--border-bright);
       border-radius: 24px;
       padding: 16px;
-      transform: translateY(120%);
-      transition: transform 0.34s var(--ease-spring);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      transform: translate3d(0, 120%, 0);
+      transition: transform 0.38s var(--ease-spring);
     }
     .action-sheet.open {
-      transform: translateY(0);
+      transform: translate3d(0, 0, 0);
     }
     .sheet-track-info {
       display: flex;
@@ -1034,8 +1274,8 @@
       height: calc(64px + var(--safe-bottom));
       padding-bottom: var(--safe-bottom);
       background: rgba(11, 11, 12, 0.96);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
       border-top: 1px solid var(--border-glass);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -1049,10 +1289,18 @@
       color: var(--text-secondary);
       font-size: 11px;
       font-weight: 500;
+      transition: color 0.25s ease, transform 0.25s var(--ease-bounce);
+    }
+    .nav-item svg {
+      transition: transform 0.32s var(--ease-bounce);
     }
     .nav-item.active {
       color: #FFFFFF;
       font-weight: 600;
+    }
+    .nav-item.active svg {
+      transform: translateY(-1.5px) scale(1.06);
+      color: var(--accent);
     }
     .nav-indicator {
       width: 18px;
@@ -1060,8 +1308,8 @@
       border-radius: 99px;
       background: var(--accent);
       opacity: 0;
-      transform: scaleX(0.4);
-      transition: all 0.26s var(--ease-spring);
+      transform: scaleX(0.3);
+      transition: all 0.32s var(--ease-spring);
     }
     .nav-item.active .nav-indicator {
       opacity: 1;
@@ -1073,41 +1321,53 @@
       position: fixed;
       left: 50%;
       top: calc(var(--safe-top) + 12px);
-      transform: translate(-50%, -160%);
+      transform: translate3d(-50%, -170%, 0) scale(0.95);
       z-index: 999;
       background: rgba(28, 28, 34, 0.96);
-      backdrop-filter: blur(14px);
+      backdrop-filter: blur(16px);
       border: 1px solid var(--border-bright);
       color: var(--text-primary);
       padding: 9px 16px;
       border-radius: 999px;
       font-size: 12.5px;
       font-weight: 600;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-      transition: transform 0.34s var(--ease-spring);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      transition: transform 0.38s var(--ease-spring), opacity 0.28s ease;
+      opacity: 0;
       pointer-events: none;
       white-space: nowrap;
     }
     .toast.show {
-      transform: translate(-50%, 0);
+      transform: translate3d(-50%, 0, 0) scale(1);
+      opacity: 1;
     }
   </style>
 </head>
 <body>
 
-  <!-- Loading Screen -->
+  <!-- Pelindung Status Bar Tema Gelap -->
+  <div class="status-bar-shield"></div>
+
+  <!-- Loading Screen Profesional -->
   <div id="splash-screen">
-    <div class="equalizer">
-      <span></span><span></span><span></span><span></span>
+    <div class="splash-logo-ring">
+      <div class="equalizer">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
     </div>
-    <div class="splash-title">Arya Music</div>
-    <div class="splash-sub">Menyiapkan Pop Original &amp; Remix...</div>
+    <div class="splash-brand-wrap">
+      <div class="splash-title">Arya Music</div>
+      <div id="splash-sub-text" class="splash-sub">Menghubungkan ke server audio...</div>
+    </div>
+    <div class="splash-loader-bar">
+      <div class="splash-loader-fill"></div>
+    </div>
   </div>
 
   <div id="toast" class="toast">Tersimpan</div>
 
   <div class="app-shell">
-    <!-- HALAMAN 1: BERANDA (UI Asli dengan Header Arya + Selamat Siang + Cari + Pengaturan) -->
+    <!-- HALAMAN 1: BERANDA -->
     <main id="page-home" class="page-view active">
       <header class="home-header">
         <div class="header-left">
@@ -1143,7 +1403,7 @@
         </div>
       </header>
 
-      <div class="sticky-chips-wrap">
+      <div id="home-sticky-chips" class="sticky-chips-wrap">
         <div class="chips-bar" id="category-chips">
           <button class="chip pressable active" data-cat="Semua">Semua</button>
           <button class="chip pressable" data-cat="Pop Hits">Pop Hits</button>
@@ -1300,7 +1560,7 @@
       </div>
     </section>
 
-    <!-- HALAMAN 5: PENGATURAN (Dari Ikon Roda Gigi ⚙️ di Pojok Kanan Atas) -->
+    <!-- HALAMAN 5: PENGATURAN -->
     <section id="page-settings" class="page-view">
       <div class="section">
         <div class="section-header" style="justify-content:flex-start;gap:12px;">
@@ -1312,9 +1572,9 @@
 
         <div class="settings-card">
           <label class="settings-label">URL Server API Kustom (Cloudflare Worker)</label>
-          <p class="settings-hint">Opsional. Kosongkan untuk memakai jalur langsung Hybrid API (JioSaavn + Audius), atau tempel URL Worker milikmu.</p>
+          <p class="settings-hint">Tempel URL Cloudflare Worker milikmu (contoh: https://arya-music.workers.dev) atau kosongkan untuk memakai jalur langsung Hybrid API.</p>
           <div class="settings-input-row">
-            <input id="worker-url-input" class="settings-input" type="url" placeholder="https://nama-worker.workers.dev" />
+            <input id="worker-url-input" class="settings-input" type="url" placeholder="https://GANTI_DENGAN_URL_WORKER_KAMU.workers.dev" />
             <button class="settings-save-btn pressable" onclick="saveWorkerUrl()">Simpan</button>
           </div>
         </div>
@@ -1335,13 +1595,13 @@
           <div class="track-row">
             <div class="track-meta">
               <div class="track-title">Mesin Audio Hybrid</div>
-              <div class="track-sub"><span class="track-artist-text">JioSaavn Mirrors (Pop) + Audius Discovery (Remix/DJ)</span></div>
+              <div class="track-sub"><span class="track-artist-text">Cloudflare Worker + JioSaavn Mirrors + Audius Discovery</span></div>
             </div>
           </div>
           <div class="track-row">
             <div class="track-meta">
               <div class="track-title">Arya Music</div>
-              <div class="track-sub"><span class="track-artist-text">Obsidian Glass UI • GitHub &amp; APK Ready</span></div>
+              <div class="track-sub"><span class="track-artist-text">Fluid Spring UI • Status Bar Sync • APK Ready</span></div>
             </div>
           </div>
         </div>
@@ -1381,7 +1641,10 @@
         </div>
       </div>
 
-      <img id="fp-artwork" class="fp-artwork" src="" alt="" />
+      <div id="fp-artwork-stage" class="fp-artwork-stage">
+        <div class="fp-artwork-glow"></div>
+        <img id="fp-artwork" class="fp-artwork" src="" alt="" />
+      </div>
 
       <div>
         <div class="fp-meta-row">
@@ -1469,7 +1732,6 @@
     </nav>
   </div>
 
-  <!-- Tanpa crossorigin agar stream CDN JioSaavn/Audius tidak diblokir CORS di APK/WebView -->
   <audio id="audio-engine" preload="metadata"></audio>
 
   <script>
@@ -1497,26 +1759,17 @@
 
     const AUDIUS_HOST = "https://discoveryprovider.audius.co";
 
-    // Penyimpanan Aman untuk Android WebView / APK
     function safeGetStorage(key, fallback = "") {
-      try {
-        return localStorage.getItem(key) || fallback;
-      } catch (e) {
-        return fallback;
-      }
+      try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
     }
     function safeSetStorage(key, val) {
-      try {
-        localStorage.setItem(key, val);
-      } catch (e) {}
+      try { localStorage.setItem(key, val); } catch (e) {}
     }
     function safeGetJSON(key, fallback = []) {
       try {
         const raw = localStorage.getItem(key);
         return raw ? JSON.parse(raw) : fallback;
-      } catch (e) {
-        return fallback;
-      }
+      } catch (e) { return fallback; }
     }
 
     let WORKER_URL = safeGetStorage("arya_worker_url", "");
@@ -1526,6 +1779,31 @@
 
     document.getElementById("worker-url-input").value = WORKER_URL;
     document.getElementById("profile-name-input").value = DISPLAY_NAME;
+
+    // Sinkronisasi Status Bar Warna Tema
+    function setStatusBarColor(hex) {
+      const meta = document.getElementById("meta-theme-color");
+      if (meta) meta.setAttribute("content", hex);
+    }
+
+    // Efek Sentuh Global untuk Responsivitas Tombol Instan
+    document.addEventListener("pointerdown", e => {
+      const btn = e.target.closest(".pressable");
+      if (btn) btn.classList.add("is-pressed");
+    }, { passive: true });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(evt => {
+      document.addEventListener(evt, e => {
+        const btn = e.target.closest(".pressable");
+        if (btn) btn.classList.remove("is-pressed");
+      }, { passive: true });
+    });
+
+    // Efek Scroll Header Glass Halus
+    const homePage = document.getElementById("page-home");
+    const homeStickyChips = document.getElementById("home-sticky-chips");
+    homePage.addEventListener("scroll", () => {
+      homeStickyChips.classList.toggle("scrolled", homePage.scrollTop > 18);
+    }, { passive: true });
 
     function updateGreetingAndProfile() {
       const hour = new Date().getHours();
@@ -1562,23 +1840,24 @@
     let activeQueue = [];
     let currentTrackId = null;
     let currentCategory = "Semua";
+    let currentTab = "home";
     let popTracks = [];
     let remixTracks = [];
     let localTracks = [];
     let isShuffle = false;
     let isRepeat = false;
+    let isSeeking = false;
     let searchSourceFilter = "all";
     let lastSearchResults = [];
     let errorSkipCount = 0;
     let sheetTrackId = null;
 
+    const TAB_ORDER = { home: 0, search: 1, library: 2, account: 3, settings: 4 };
     const trackRegistry = new Map();
     const queueRegistry = new Map();
 
     function haptic() {
-      try {
-        if (navigator.vibrate) navigator.vibrate(10);
-      } catch (e) {}
+      try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
     }
 
     function showToast(msg) {
@@ -1662,7 +1941,7 @@
       return [];
     }
 
-    // Jalur Kedua: Remix, DJ & Indie (Audius Discovery)
+    // Jalur Kedua: Remix, DJ & Intercepted Worker Trending
     async function fetchAudiusDirect(query, isTrending = false) {
       try {
         const endpoint = isTrending
@@ -1672,14 +1951,14 @@
         const j = await r.json();
         const list = j?.data || [];
         return list.map(t => ({
-          id: "aud_" + t.id,
-          title: t.title || "Remix Track",
-          artist: t.user?.name || "DJ / Indie Artist",
+          id: String(t.id).startsWith("pop_") ? t.id : "aud_" + t.id,
+          title: decodeEntities(t.title || "Remix Track"),
+          artist: decodeEntities(t.user?.name || "DJ / Indie Artist"),
           artwork: t.artwork?.["480x480"] || t.artwork?.["150x150"] || DEFAULT_FALLBACK_ART,
-          streamUrl: `${AUDIUS_HOST}/v1/tracks/${t.id}/stream?app_name=AryaMusic`,
+          streamUrl: t.streamUrl || `${AUDIUS_HOST}/v1/tracks/${t.id}/stream?app_name=AryaMusic`,
           duration: Number(t.duration || 0),
-          source: "remix",
-          tag: "REMIX"
+          source: String(t.id).startsWith("pop_") ? "pop" : "remix",
+          tag: String(t.id).startsWith("pop_") ? "HITS" : "REMIX"
         }));
       } catch (e) {
         return [];
@@ -1687,7 +1966,7 @@
     }
 
     async function fetchHybrid(mode, param) {
-      if (WORKER_URL) {
+      if (WORKER_URL && !WORKER_URL.includes("GANTI_DENGAN_URL_WORKER_KAMU")) {
         try {
           const endpoint = mode === "search"
             ? `${WORKER_URL}/search?q=${encodeURIComponent(param)}`
@@ -1703,10 +1982,13 @@
               source: item.source || (item.tag === "REMIX" ? "remix" : "pop"),
               tag: item.tag || "POP"
             });
+            const normalizedAll = data.results.map(norm);
+            const popList = (data.pop || normalizedAll.filter((_, i) => i % 2 === 0)).map(norm);
+            const remixList = (data.remix || normalizedAll.filter((_, i) => i % 2 === 1)).map(norm);
             return {
-              pop: (data.pop || data.results.filter(r => r.tag !== "REMIX")).map(norm),
-              remix: (data.remix || data.results.filter(r => r.tag === "REMIX")).map(norm),
-              results: data.results.map(norm)
+              pop: popList.length ? popList : normalizedAll,
+              remix: remixList.length ? remixList : normalizedAll.slice(0, 6),
+              results: normalizedAll
             };
           }
         } catch (e) {}
@@ -1730,7 +2012,7 @@
         const remixPick = moodCfg.remix[Math.floor(Math.random() * moodCfg.remix.length)];
         const [popRes, remixRes] = await Promise.all([
           fetchPopDirect(popPick),
-          fetchAudiusDirect(remixPick, param === "Semua" && Math.random() > 0.5)
+          fetchAudiusDirect(remixPick, param === "Semua")
         ]);
         return { pop: popRes, remix: remixRes, results: [...popRes, ...remixRes] };
       }
@@ -1768,6 +2050,17 @@
       `).join("");
     }
 
+    function hideSplashScreen() {
+      const splash = document.getElementById("splash-screen");
+      if (!splash || splash.classList.contains("hidden")) return;
+      const sub = document.getElementById("splash-sub-text");
+      if (sub) sub.textContent = "Siap memutar musik!";
+      setTimeout(() => splash.classList.add("hidden"), 260);
+    }
+
+    // Jaminan splash screen selalu tertutup rapi maksimal 3.2 detik
+    setTimeout(hideSplashScreen, 3200);
+
     async function loadHomeTracks(category = "Semua") {
       currentCategory = category;
       showSkeletons();
@@ -1780,9 +2073,7 @@
         activeQueue = data.results;
       }
       renderHome();
-      setTimeout(() => {
-        document.getElementById("splash-screen").classList.add("hidden");
-      }, 300);
+      hideSplashScreen();
     }
 
     function renderHome() {
@@ -1800,7 +2091,7 @@
       popTracks.forEach(t => trackRegistry.set(t.id, t));
 
       fGrid.innerHTML = featured.map(({ track: t, q }, idx) => `
-        <div class="featured-card pressable" style="animation-delay:${idx * 60}ms" onclick="playFromQueue('${escapeHTML(t.id)}', '${q}')">
+        <div class="featured-card pressable" style="animation-delay:${idx * 65}ms" onclick="playFromQueue('${escapeHTML(t.id)}', '${q}')">
           <div class="featured-cover-wrap">
             <img src="${t.artwork}" alt="" loading="lazy" onerror="this.src='${DEFAULT_FALLBACK_ART}'" />
             <span class="badge-genre ${t.source === 'remix' ? 'remix' : ''}">${escapeHTML(t.tag || "POP")}</span>
@@ -1815,7 +2106,7 @@
 
       rCar.innerHTML = remixTracks.length
         ? remixTracks.map((t, idx) => `
-            <div class="mix-card pressable" style="animation-delay:${idx * 45}ms" onclick="playFromQueue('${escapeHTML(t.id)}', 'home_remix')">
+            <div class="mix-card pressable" style="animation-delay:${idx * 50}ms" onclick="playFromQueue('${escapeHTML(t.id)}', 'home_remix')">
               <div class="featured-cover-wrap">
                 <img src="${t.artwork}" alt="" loading="lazy" onerror="this.src='${DEFAULT_FALLBACK_ART}'" />
                 <span class="badge-genre remix">${escapeHTML(t.tag || "REMIX")}</span>
@@ -1845,7 +2136,7 @@
       const tagClass = isRemix ? "remix" : (isLocal ? "local" : "");
 
       return `
-        <div class="track-row pressable ${isPlaying ? "playing" : ""}" style="animation-delay:${Math.min(idx * 35, 260)}ms" onclick="playFromQueue('${escapeHTML(t.id)}', '${queueKey}')">
+        <div class="track-row pressable ${isPlaying ? "playing" : ""}" style="animation-delay:${Math.min(idx * 38, 280)}ms" onclick="playFromQueue('${escapeHTML(t.id)}', '${queueKey}')">
           <img class="track-thumb" src="${t.artwork || DEFAULT_FALLBACK_ART}" alt="" loading="lazy" onerror="this.src='${DEFAULT_FALLBACK_ART}'" />
           <div class="track-meta">
             <div class="track-title">${escapeHTML(t.title)}</div>
@@ -1963,6 +2254,7 @@
 
       document.getElementById("mini-player").classList.add("visible");
       updateFavButtonUI();
+      setBufferingUI(true);
 
       audio.src = track.streamUrl;
       const playPromise = audio.play();
@@ -2049,14 +2341,29 @@
       playTrackObject(activeQueue[prevIdx]);
     }
 
-    function updatePlayIcons(playing) {
-      const playSVG = `<polygon points="6 4 20 12 6 20 6 4"/>`;
-      const pauseSVG = `<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>`;
-      document.getElementById("mini-play-icon").innerHTML = playing ? pauseSVG : playSVG;
-      document.getElementById("fp-play-icon").innerHTML = playing ? pauseSVG : playSVG;
-      document.getElementById("mini-art").classList.toggle("spinning", playing);
+    function setBufferingUI(loading) {
+      const miniBtn = document.getElementById("mini-play-btn");
+      const fpMainBtn = document.querySelector(".fp-main-btn");
+      if (loading) {
+        miniBtn.innerHTML = `<span class="btn-spinner"></span>`;
+        fpMainBtn.innerHTML = `<span class="btn-spinner" style="width:24px;height:24px;"></span>`;
+      } else {
+        const playing = !audio.paused;
+        const playSVG = `<polygon points="6 4 20 12 6 20 6 4"/>`;
+        const pauseSVG = `<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>`;
+        miniBtn.innerHTML = `<svg id="mini-play-icon" width="18" height="18" fill="currentColor" viewBox="0 0 24 24">${playing ? pauseSVG : playSVG}</svg>`;
+        fpMainBtn.innerHTML = `<svg id="fp-play-icon" width="26" height="26" fill="currentColor" viewBox="0 0 24 24">${playing ? pauseSVG : playSVG}</svg>`;
+      }
     }
 
+    function updatePlayIcons(playing) {
+      setBufferingUI(false);
+      document.getElementById("mini-art").classList.toggle("spinning", playing);
+      document.getElementById("fp-artwork-stage").classList.toggle("playing", playing);
+    }
+
+    audio.addEventListener("waiting", () => setBufferingUI(true));
+    audio.addEventListener("canplay", () => setBufferingUI(false));
     audio.addEventListener("play", () => {
       errorSkipCount = 0;
       updatePlayIcons(true);
@@ -2081,18 +2388,27 @@
       }
     });
 
+    const fpSlider = document.getElementById("fp-slider");
+    fpSlider.addEventListener("pointerdown", () => { isSeeking = true; });
+    fpSlider.addEventListener("pointerup", () => { isSeeking = false; });
+    fpSlider.addEventListener("touchstart", () => { isSeeking = true; }, { passive: true });
+    fpSlider.addEventListener("touchend", () => { isSeeking = false; }, { passive: true });
+    fpSlider.addEventListener("input", (e) => {
+      if (!audio.duration || isNaN(audio.duration)) return;
+      const targetTime = (e.target.value / 100) * audio.duration;
+      document.getElementById("fp-current").textContent = formatTime(targetTime);
+      audio.currentTime = targetTime;
+    });
+
     audio.addEventListener("timeupdate", () => {
       if (!audio.duration || isNaN(audio.duration)) return;
       const pct = (audio.currentTime / audio.duration) * 100;
       document.getElementById("mini-progress-fill").style.width = pct + "%";
-      document.getElementById("fp-slider").value = pct;
-      document.getElementById("fp-current").textContent = formatTime(audio.currentTime);
+      if (!isSeeking) {
+        fpSlider.value = pct;
+        document.getElementById("fp-current").textContent = formatTime(audio.currentTime);
+      }
       document.getElementById("fp-duration").textContent = formatTime(audio.duration);
-    });
-
-    document.getElementById("fp-slider").addEventListener("input", (e) => {
-      if (!audio.duration || isNaN(audio.duration)) return;
-      audio.currentTime = (e.target.value / 100) * audio.duration;
     });
 
     function formatTime(sec) {
@@ -2101,13 +2417,26 @@
       return `${m}:${s < 10 ? "0" : ""}${s}`;
     }
 
-    // Navigasi Tab
+    // Navigasi Tab dengan Transisi Arah Mulus
     function switchTab(tabName) {
+      if (tabName === currentTab) return;
       haptic();
-      document.querySelectorAll(".page-view").forEach(p => p.classList.remove("active"));
-      const target = document.getElementById(`page-${tabName}`);
-      if (target) target.classList.add("active");
+      const prevIdx = TAB_ORDER[currentTab] ?? 0;
+      const nextIdx = TAB_ORDER[tabName] ?? 0;
+      const dirClass = nextIdx > prevIdx ? "slide-from-right" : "slide-from-left";
 
+      document.querySelectorAll(".page-view").forEach(p => {
+        p.classList.remove("active", "slide-from-right", "slide-from-left");
+      });
+
+      const target = document.getElementById(`page-${tabName}`);
+      if (target) {
+        target.classList.add(dirClass);
+        void target.offsetWidth; // Force reflow agar transisi arah aktif mulus
+        target.classList.add("active");
+      }
+
+      currentTab = tabName;
       const navTab = tabName === "settings" ? "account" : tabName;
       document.querySelectorAll(".nav-item").forEach(n => {
         n.classList.toggle("active", n.dataset.tab === navTab);
@@ -2118,7 +2447,7 @@
           lastSearchResults = [...popTracks, ...remixTracks];
           renderSearchResults();
         }
-        setTimeout(() => document.getElementById("search-input").focus(), 200);
+        setTimeout(() => document.getElementById("search-input").focus(), 220);
       }
     }
 
@@ -2250,23 +2579,52 @@
         : `<div style="color:var(--text-secondary);font-size:13px;">Belum ada riwayat pemutaran.</div>`;
     }
 
-    // Full Player Buka/Tutup + Swipe Down
+    // Full Player Buka/Tutup + Real-Time Interactive Drag-to-Dismiss
     const fullPlayer = document.getElementById("full-player");
     function openFullPlayer() {
       haptic();
+      fullPlayer.style.transform = "";
       fullPlayer.classList.add("open");
+      setStatusBarColor("#1C160E");
     }
     function closeFullPlayer() {
       haptic();
+      fullPlayer.classList.remove("dragging");
+      fullPlayer.style.transform = "";
       fullPlayer.classList.remove("open");
+      setStatusBarColor("#0B0B0C");
     }
 
     let touchStartY = 0;
+    let currentDragY = 0;
+    let isDraggingPlayer = false;
+
     fullPlayer.addEventListener("touchstart", e => {
+      if (e.target.closest("input[type='range']")) return;
       touchStartY = e.touches[0].clientY;
+      currentDragY = 0;
+      isDraggingPlayer = true;
+      fullPlayer.classList.add("dragging");
     }, { passive: true });
-    fullPlayer.addEventListener("touchend", e => {
-      if (e.changedTouches[0].clientY - touchStartY > 90) closeFullPlayer();
+
+    fullPlayer.addEventListener("touchmove", e => {
+      if (!isDraggingPlayer) return;
+      const deltaY = e.touches[0].clientY - touchStartY;
+      if (deltaY > 0) {
+        currentDragY = deltaY;
+        fullPlayer.style.transform = `translate3d(0, ${deltaY}px, 0)`;
+      }
+    }, { passive: true });
+
+    fullPlayer.addEventListener("touchend", () => {
+      if (!isDraggingPlayer) return;
+      isDraggingPlayer = false;
+      fullPlayer.classList.remove("dragging");
+      if (currentDragY > 110) {
+        closeFullPlayer();
+      } else {
+        fullPlayer.style.transform = "";
+      }
     }, { passive: true });
 
     // Jalankan Aplikasi
