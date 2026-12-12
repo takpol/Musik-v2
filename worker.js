@@ -13,61 +13,37 @@ export default {
     }
 
     const popMirrors = [
-      "https://jiosavan-api-with-playlist.vercel.app/api/search/songs?query=",
-      "https://saavn.dev/api/search/songs?query="
+      ["https:/", "jiosavan-api-with-playlist.vercel.app", "api", "search", "songs?query="].join("/"),
+      ["https:/", "saavn.dev", "api", "search", "songs?query="].join("/")
     ];
 
-    const moodMap = {
-      "Semua": {
-        pop: ["Pop Indonesia Hits", "Global Top Hits", "Tulus Mahalini Lyodra", "Alan Walker Taylor Swift"],
-        remix: ["DJ Remix Viral TikTok", "Electronic Dance Mix", "Slowed Reverb Remix"]
-      },
-      "Pop Hits": {
-        pop: ["Pop Indonesia Hits", "Mahalini Tulus Lyodra", "Top Global Pop"],
-        remix: ["Pop Remix Mix", "Top Hits Remix"]
-      },
-      "Sedih": {
-        pop: ["Lagu Galau Indonesia", "Nadin Amizah Fiersa Besari", "Sad Pop Ballad"],
-        remix: ["Sad Lofi Remix", "Slowed Reverb Sad Mix"]
-      },
-      "Senang": {
-        pop: ["Pop Ceria Indonesia", "Upbeat Pop Hits", "Bruno Mars Dua Lipa"],
-        remix: ["Party DJ Mix", "Happy Dance Remix"]
-      },
-      "Remix": {
-        pop: ["Alan Walker Marshmello", "EDM Vocal Hits"],
-        remix: ["DJ Remix Viral TikTok", "Bass Boosted Club Mix", "Breakbeat Remix"]
-      }
-    };
+    const audiusHost = ["https:/", "discoveryprovider.audius.co"].join("/");
 
-    async function fetchWithTimeout(resource, options = {}, timeoutMs = 6000) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        return await fetch(resource, { ...options, signal: controller.signal });
-      } finally {
-        clearTimeout(timer);
-      }
+    function decodeEntities(str) {
+      return String(str || "")
+        .replace(/&quot;/g, '"')
+        .replace(/&amp;/g, "&")
+        .replace(/&#039;/g, "'");
     }
 
-    async function fetchPop(query, limit = 10, sourceType = "pop") {
+    async function fetchPop(query) {
       for (const m of popMirrors) {
         try {
-          const r = await fetchWithTimeout(`${m}${encodeURIComponent(query)}&limit=${limit}`, {
+          const r = await fetch(m + encodeURIComponent(query), {
             headers: { "User-Agent": "Mozilla/5.0" }
           });
           const j = await r.json();
           const list = j?.data?.results || [];
           if (list.length > 0) {
             return list.map(s => ({
-              id: (sourceType === "remix" ? "rmx_" : "pop_") + s.id,
-              title: s.name,
-              artist: s.artists?.primary?.[0]?.name || "Popular Artist",
+              id: "pop_" + s.id,
+              title: decodeEntities(s.name || "Tanpa Judul"),
+              artist: decodeEntities(s.artists?.primary?.[0]?.name || "Pop Artist"),
               artwork: s.image?.[s.image.length - 1]?.url || "",
               streamUrl: s.downloadUrl?.[s.downloadUrl.length - 1]?.url || "",
               duration: Number(s.duration || 210),
-              source: sourceType,
-              tag: sourceType === "remix" ? "REMIX" : "POP"
+              source: "pop",
+              tag: "POP"
             })).filter(t => t.streamUrl);
           }
         } catch (e) {}
@@ -75,56 +51,75 @@ export default {
       return [];
     }
 
-    function dedupe(tracks) {
-      return Array.from(new Map(tracks.map(item => [item.id, item])).values());
+    async function fetchAudius(query, useTrending = false) {
+      try {
+        const endpoint = useTrending
+          ? `${audiusHost}/v1/tracks/trending?app_name=AryaMusic&limit=12`
+          : `${audiusHost}/v1/tracks/search?query=${encodeURIComponent(query)}&app_name=AryaMusic&limit=12`;
+        const r = await fetch(endpoint, {
+          headers: { "User-Agent": "Mozilla/5.0" }
+        });
+        const j = await r.json();
+        const list = j?.data || [];
+        return list.map(t => ({
+          id: "aud_" + t.id,
+          title: t.title || "Remix Track",
+          artist: t.user?.name || "DJ / Indie Artist",
+          artwork: t.artwork?.["480x480"] || t.artwork?.["150x150"] || "",
+          streamUrl: `${audiusHost}/v1/tracks/${t.id}/stream?app_name=AryaMusic`,
+          duration: Number(t.duration || 180),
+          source: "remix",
+          tag: "REMIX"
+        }));
+      } catch (e) {
+        return [];
+      }
     }
 
-    // 1. Jalur Pencarian Lagu Pop & Remix
-    if (url.pathname === "/search") {
-      const q = (url.searchParams.get("q") || "").trim();
-      if (!q) {
-        return new Response(JSON.stringify({ results: [], pop: [], remix: [] }), { headers: cors });
-      }
-      const [popList, remixList] = await Promise.all([
-        fetchPop(q, 15, "pop"),
-        fetchPop(`${q} remix`, 10, "remix")
-      ]);
-      const popUnique = dedupe(popList);
-      const remixUnique = dedupe(remixList);
+    function mergeHybrid(popList, remixList) {
       const merged = [];
-      const maxLen = Math.max(popUnique.length, remixUnique.length);
+      const maxLen = Math.max(popList.length, remixList.length);
       for (let i = 0; i < maxLen; i++) {
-        if (popUnique[i]) merged.push(popUnique[i]);
-        if (remixUnique[i]) merged.push(remixUnique[i]);
+        if (popList[i]) merged.push(popList[i]);
+        if (remixList[i]) merged.push(remixList[i]);
       }
-      return new Response(JSON.stringify({
-        results: merged,
-        pop: popUnique,
-        remix: remixUnique
-      }), { headers: cors });
+      return merged;
     }
 
-    // 2. Jalur Otomatis Beranda & Filter Mood
-    if (url.pathname === "/trending" || url.pathname === "/home" || url.pathname === "/") {
-      const category = url.searchParams.get("category") || "Semua";
-      const cfg = moodMap[category] || moodMap["Semua"];
-      const popQueries = [...cfg.pop].sort(() => 0.5 - Math.random()).slice(0, 2);
-      const remixQueries = [...cfg.remix].sort(() => 0.5 - Math.random()).slice(0, 2);
+    if (url.pathname === "/search") {
+      const q = url.searchParams.get("q") || "Pop Indonesia";
+      const [pop, remix] = await Promise.all([
+        fetchPop(q),
+        fetchAudius(q, false)
+      ]);
+      const results = mergeHybrid(pop, remix);
+      return new Response(JSON.stringify({ results, pop, remix }), { headers: cors });
+    }
 
-      const [popBatches, remixBatches] = await Promise.all([
-        Promise.all(popQueries.map(cat => fetchPop(cat, 8, "pop"))),
-        Promise.all(remixQueries.map(cat => fetchPop(cat, 6, "remix")))
+    if (url.pathname === "/trending" || url.pathname === "/home" || url.pathname === "/") {
+      const category = (url.searchParams.get("category") || "").toLowerCase();
+      const categoryMap = {
+        "pop hits": { pop: ["Pop Hits Indonesia", "Mahalini", "Tulus"], remix: ["Top Hits Remix", "Pop Remix Mix"] },
+        "sedih": { pop: ["Lagu Galau Indonesia", "Fiersa Besari", "Nadin Amizah"], remix: ["Sad Lofi Remix", "Slowed Reverb Mix"] },
+        "senang": { pop: ["Pop Ceria Indonesia", "Upbeat Pop Hits"], remix: ["Party DJ Mix", "Happy Dance Remix"] },
+        "remix": { pop: ["Alan Walker", "Marshmello"], remix: ["DJ Remix Viral", "Club Remix"] }
+      };
+
+      const cfg = categoryMap[category] || {
+        pop: ["Alan Walker", "Pop Hits 2026", "Tulus", "Mahalini", "Ed Sheeran"],
+        remix: ["DJ Remix Viral", "Electronic Dance Mix", "Indila Remix"]
+      };
+
+      const popPick = cfg.pop[Math.floor(Math.random() * cfg.pop.length)];
+      const remixPick = cfg.remix[Math.floor(Math.random() * cfg.remix.length)];
+
+      const [pop, remix] = await Promise.all([
+        fetchPop(popPick),
+        fetchAudius(remixPick, category === "" || category === "semua")
       ]);
 
-      const popUnique = dedupe(popBatches.flat().sort(() => 0.5 - Math.random()));
-      const remixUnique = dedupe(remixBatches.flat().sort(() => 0.5 - Math.random()));
-      const merged = dedupe([...popUnique, ...remixUnique].sort(() => 0.5 - Math.random()));
-
-      return new Response(JSON.stringify({
-        results: merged,
-        pop: popUnique,
-        remix: remixUnique
-      }), { headers: cors });
+      const results = mergeHybrid(pop, remix);
+      return new Response(JSON.stringify({ results, pop, remix }), { headers: cors });
     }
 
     return new Response(JSON.stringify({ results: [], pop: [], remix: [] }), { headers: cors });
