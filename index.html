@@ -11,9 +11,9 @@
   <style>
     :root {
       --bg-main: #0B0B0C;
-      --bg-surface: rgba(23, 23, 28, 0.84);
-      --bg-card: linear-gradient(160deg, rgba(31, 31, 38, 0.90), rgba(17, 17, 21, 0.95));
-      --bg-glass: rgba(19, 19, 24, 0.92);
+      --bg-surface: rgba(23, 23, 28, 0.86);
+      --bg-card: linear-gradient(160deg, rgba(31, 31, 38, 0.90), rgba(17, 17, 21, 0.96));
+      --bg-glass: rgba(19, 19, 24, 0.94);
       --border-glass: rgba(255, 255, 255, 0.08);
       --border-bright: rgba(255, 255, 255, 0.15);
       --text-primary: #F5F5F7;
@@ -24,7 +24,7 @@
       --remix-badge: #38BDF8;
       --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
       --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
-      --safe-top: env(safe-area-inset-top, 14px);
+      --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
@@ -122,7 +122,7 @@
     .page-view {
       position: absolute;
       inset: 0;
-      padding-top: max(var(--safe-top), 14px);
+      padding-top: calc(var(--safe-top) + 10px);
       padding-bottom: calc(188px + var(--safe-bottom));
       overflow-y: auto;
       overflow-x: hidden;
@@ -143,12 +143,98 @@
       display: none;
     }
 
-    /* Top Filter Mood Bar Rapi (Tanpa Header Dobel) */
-    .top-filter-wrap {
+    /* HEADER UTAMA BERANDA (Sesuai UI Sebelumnya, Dirapikan) */
+    .home-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 16px 12px;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+    .brand-icon-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background: linear-gradient(145deg, rgba(44, 36, 24, 0.9), rgba(20, 20, 24, 0.96));
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      display: grid;
+      place-items: center;
+      color: #F5F5F7;
+      flex-shrink: 0;
+    }
+    .header-user-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .header-username {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 3px;
+    }
+    .header-greeting-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+    .greeting-text {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .weather-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2.5px 9px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.13);
+      border: 1px solid rgba(245, 158, 11, 0.26);
+      color: #FCD34D;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .header-icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-glass);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+    }
+
+    /* Sticky Mood Filter Bar di Bawah Header */
+    .sticky-chips-wrap {
       position: sticky;
       top: 0;
       z-index: 25;
-      background: linear-gradient(to bottom, rgba(11, 11, 12, 0.98) 76%, rgba(11, 11, 12, 0));
+      background: linear-gradient(to bottom, rgba(11, 11, 12, 0.98) 78%, rgba(11, 11, 12, 0));
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       padding: 4px 0 12px;
@@ -160,15 +246,13 @@
       padding: 2px 16px;
       overflow-x: auto;
       scrollbar-width: none;
-      -webkit-mask-image: linear-gradient(to right, #000 90%, transparent 100%);
-      mask-image: linear-gradient(to right, #000 90%, transparent 100%);
     }
     .chips-bar::-webkit-scrollbar {
       display: none;
     }
     .chip {
       flex-shrink: 0;
-      padding: 9px 17px;
+      padding: 8.5px 17px;
       border-radius: 999px;
       background: var(--bg-surface);
       border: 1px solid var(--border-glass);
@@ -187,7 +271,7 @@
 
     /* Section & Grid */
     .section {
-      padding: 6px 16px 18px;
+      padding: 4px 16px 18px;
     }
     .section-header {
       display: flex;
@@ -313,7 +397,7 @@
       animation: fadeSlideUp 0.38s var(--ease-spring) both;
     }
 
-    /* Daftar Lagu Vertikal (Anti Teks Terpotong Kasar) */
+    /* Daftar Lagu Vertikal dengan Tombol Menu (⋮) & Play (▶) */
     .track-list {
       display: flex;
       flex-direction: column;
@@ -322,8 +406,8 @@
     .track-row {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 10px 12px;
+      gap: 10px;
+      padding: 10px 10px 10px 11px;
       border-radius: 18px;
       background: var(--bg-surface);
       backdrop-filter: blur(16px);
@@ -391,6 +475,22 @@
     .mini-tag.local {
       background: rgba(245, 158, 11, 0.16);
       color: #FBBF24;
+    }
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .row-more-btn {
+      width: 30px;
+      height: 36px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
     }
     .row-play-btn {
       width: 38px;
@@ -550,7 +650,53 @@
       border-color: #FFFFFF;
     }
 
-    /* Pengaturan > URL Server API Kustom */
+    /* Halaman Akun & Pengaturan */
+    .profile-hero-card {
+      background: linear-gradient(145deg, rgba(36, 31, 23, 0.92), rgba(18, 18, 22, 0.96));
+      border: 1px solid rgba(245, 158, 11, 0.24);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .profile-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #F59E0B, #B45309);
+      color: #0B0B0C;
+      font-size: 22px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .stat-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-glass);
+      border-radius: 16px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
     .settings-card {
       background: var(--bg-card);
       border: 1px solid var(--border-bright);
@@ -559,7 +705,7 @@
       margin-bottom: 14px;
     }
     .settings-label {
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 600;
       color: var(--text-primary);
       margin-bottom: 4px;
@@ -578,7 +724,7 @@
     .settings-input {
       flex: 1;
       min-width: 0;
-      background: rgba(0, 0, 0, 0.4);
+      background: rgba(0, 0, 0, 0.45);
       border: 1px solid var(--border-glass);
       border-radius: 12px;
       padding: 10px 12px;
@@ -598,7 +744,7 @@
       flex-shrink: 0;
     }
 
-    /* Floating Mini Player (Rapi Tanpa Tombol Terpotong) */
+    /* Floating Mini Player */
     .mini-player {
       position: fixed;
       left: 14px;
@@ -664,16 +810,6 @@
       gap: 6px;
       flex-shrink: 0;
     }
-    .mini-next-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: none;
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text-primary);
-      display: grid;
-      place-items: center;
-    }
     .mini-play-btn {
       width: 44px;
       height: 44px;
@@ -684,6 +820,16 @@
       display: grid;
       place-items: center;
       box-shadow: 0 4px 16px var(--accent-glow);
+    }
+    .mini-next-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
     }
     .mini-progress-track {
       position: absolute;
@@ -708,7 +854,7 @@
       inset: 0;
       z-index: 60;
       background: linear-gradient(180deg, #1E1A13 0%, #0B0B0C 58%);
-      padding: calc(max(var(--safe-top), 16px)) 24px calc(30px + var(--safe-bottom));
+      padding: calc(var(--safe-top) + 16px) 24px calc(30px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -741,6 +887,16 @@
       border: 1px solid var(--border-glass);
       background: #1C1C21;
     }
+    .fp-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .fp-meta {
+      flex: 1;
+      min-width: 0;
+    }
     .fp-meta h2 {
       font-size: 20px;
       font-weight: 700;
@@ -755,6 +911,22 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    .fp-fav-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border-glass);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .fp-fav-btn.active {
+      color: #F43F5E;
+      border-color: rgba(244, 63, 94, 0.4);
+      background: rgba(244, 63, 94, 0.14);
     }
     .fp-slider {
       width: 100%;
@@ -802,7 +974,57 @@
       box-shadow: 0 8px 26px var(--accent-glow);
     }
 
-    /* Bottom Navigation Bar */
+    /* Action Sheet Modal untuk Tombol Titik Tiga (⋮) */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .action-sheet {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(14px + var(--safe-bottom));
+      z-index: 85;
+      background: #17171C;
+      border: 1px solid var(--border-bright);
+      border-radius: 24px;
+      padding: 16px;
+      transform: translateY(120%);
+      transition: transform 0.34s var(--ease-spring);
+    }
+    .action-sheet.open {
+      transform: translateY(0);
+    }
+    .sheet-track-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border-glass);
+    }
+    .sheet-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 10px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* Bottom Navigation Bar (Beranda, Telusuri, Koleksi, Akun) */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -850,8 +1072,8 @@
     .toast {
       position: fixed;
       left: 50%;
-      top: calc(max(var(--safe-top), 14px) + 8px);
-      transform: translate(-50%, -150%);
+      top: calc(var(--safe-top) + 12px);
+      transform: translate(-50%, -160%);
       z-index: 999;
       background: rgba(28, 28, 34, 0.96);
       backdrop-filter: blur(14px);
@@ -885,9 +1107,43 @@
   <div id="toast" class="toast">Tersimpan</div>
 
   <div class="app-shell">
-    <!-- HALAMAN 1: BERANDA (Filter Mood Rapi di Atas Tanpa Header Dobel) -->
+    <!-- HALAMAN 1: BERANDA (UI Asli dengan Header Arya + Selamat Siang + Cari + Pengaturan) -->
     <main id="page-home" class="page-view active">
-      <div class="top-filter-wrap">
+      <header class="home-header">
+        <div class="header-left">
+          <div class="brand-icon-box pressable" onclick="switchTab('account')">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M9 18V5l12-2v13"/>
+              <circle cx="6" cy="18" r="3"/>
+              <circle cx="18" cy="16" r="3"/>
+            </svg>
+          </div>
+          <div class="header-user-info">
+            <div id="header-display-name" class="header-username">Arya</div>
+            <div class="header-greeting-row">
+              <span id="header-greeting-text" class="greeting-text">Selamat Siang</span>
+              <span id="header-weather-badge" class="weather-pill">☀️ Cerah Siang</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="header-icon-btn pressable" onclick="switchTab('search')" aria-label="Cari Lagu">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.3-4.3"/>
+            </svg>
+          </button>
+          <button class="header-icon-btn pressable" onclick="switchTab('settings')" aria-label="Pengaturan">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="sticky-chips-wrap">
         <div class="chips-bar" id="category-chips">
           <button class="chip pressable active" data-cat="Semua">Semua</button>
           <button class="chip pressable" data-cat="Pop Hits">Pop Hits</button>
@@ -940,7 +1196,7 @@
       </div>
     </section>
 
-    <!-- HALAMAN 3: KOLEKSI (Dock Musik HP + Riwayat Diputar) -->
+    <!-- HALAMAN 3: KOLEKSI (Dock Musik HP + Favorit + Riwayat) -->
     <section id="page-library" class="page-view">
       <div class="section">
         <div class="phone-dock-card">
@@ -973,6 +1229,13 @@
           <div class="track-list" id="local-track-list"></div>
         </div>
 
+        <div id="fav-section" style="display:none; margin-bottom:18px;">
+          <div class="section-header">
+            <h2 class="section-title">Lagu Favorit</h2>
+          </div>
+          <div class="track-list" id="fav-track-list"></div>
+        </div>
+
         <div class="section-header">
           <h2 class="section-title">Baru Diputar</h2>
         </div>
@@ -980,16 +1243,76 @@
       </div>
     </section>
 
-    <!-- HALAMAN 4: AKUN & PENGATURAN -->
+    <!-- HALAMAN 4: AKUN -->
     <section id="page-account" class="page-view">
       <div class="section">
         <div class="section-header">
+          <h2 class="section-title">Akun Saya</h2>
+          <button class="header-icon-btn pressable" onclick="switchTab('settings')" aria-label="Buka Pengaturan">
+            <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="profile-hero-card">
+          <div id="profile-avatar-letter" class="profile-avatar">A</div>
+          <div style="flex:1;min-width:0;">
+            <div id="profile-card-name" style="font-size:18px;font-weight:700;margin-bottom:3px;">Arya</div>
+            <div style="font-size:12px;color:var(--text-secondary);">Pendengar Arya Music • Hybrid Audio</div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div id="stat-fav-count" class="stat-num">0</div>
+            <div class="stat-lbl">Favorit</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-recent-count" class="stat-num">0</div>
+            <div class="stat-lbl">Diputar</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-local-count" class="stat-num">0</div>
+            <div class="stat-lbl">Musik HP</div>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <label class="settings-label">Nama Tampilan di Beranda</label>
+          <p class="settings-hint">Nama ini akan muncul di bagian atas halaman Beranda.</p>
+          <div class="settings-input-row">
+            <input id="profile-name-input" class="settings-input" type="text" placeholder="Arya" />
+            <button class="settings-save-btn pressable" onclick="saveDisplayName()">Simpan</button>
+          </div>
+        </div>
+
+        <div class="track-list">
+          <div class="track-row pressable" onclick="switchTab('settings')">
+            <div class="track-meta">
+              <div class="track-title">Pengaturan Server &amp; Aplikasi</div>
+              <div class="track-sub"><span class="track-artist-text">Atur URL Cloudflare Worker &amp; penyegaran katalog</span></div>
+            </div>
+            <span style="color:var(--text-secondary);font-size:18px;">&rsaquo;</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HALAMAN 5: PENGATURAN (Dari Ikon Roda Gigi ⚙️ di Pojok Kanan Atas) -->
+    <section id="page-settings" class="page-view">
+      <div class="section">
+        <div class="section-header" style="justify-content:flex-start;gap:12px;">
+          <button class="header-icon-btn pressable" onclick="switchTab('home')" aria-label="Kembali">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
           <h2 class="section-title">Pengaturan</h2>
         </div>
 
         <div class="settings-card">
           <label class="settings-label">URL Server API Kustom (Cloudflare Worker)</label>
-          <p class="settings-hint">Opsional. Kosongkan untuk jalur langsung Hybrid API (JioSaavn + Audius), atau tempel URL Worker milikmu.</p>
+          <p class="settings-hint">Opsional. Kosongkan untuk memakai jalur langsung Hybrid API (JioSaavn + Audius), atau tempel URL Worker milikmu.</p>
           <div class="settings-input-row">
             <input id="worker-url-input" class="settings-input" type="url" placeholder="https://nama-worker.workers.dev" />
             <button class="settings-save-btn pressable" onclick="saveWorkerUrl()">Simpan</button>
@@ -1001,6 +1324,12 @@
             <div class="track-meta">
               <div class="track-title">Segarkan Katalog Beranda</div>
               <div class="track-sub"><span class="track-artist-text">Muat ulang Pop Original &amp; Remix terbaru</span></div>
+            </div>
+          </div>
+          <div class="track-row pressable" onclick="clearAppHistory()">
+            <div class="track-meta">
+              <div class="track-title">Bersihkan Riwayat Pemutaran</div>
+              <div class="track-sub"><span class="track-artist-text">Hapus daftar lagu yang baru diputar</span></div>
             </div>
           </div>
           <div class="track-row">
@@ -1055,9 +1384,14 @@
       <img id="fp-artwork" class="fp-artwork" src="" alt="" />
 
       <div>
-        <div class="fp-meta">
-          <h2 id="fp-title">Judul Lagu</h2>
-          <p id="fp-artist">Nama Artis</p>
+        <div class="fp-meta-row">
+          <div class="fp-meta">
+            <h2 id="fp-title">Judul Lagu</h2>
+            <p id="fp-artist">Nama Artis</p>
+          </div>
+          <button id="fp-fav-btn" class="fp-fav-btn pressable" onclick="toggleCurrentFavorite()" aria-label="Favorit">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
         </div>
 
         <input id="fp-slider" class="fp-slider" type="range" min="0" max="100" value="0" />
@@ -1086,7 +1420,31 @@
       </div>
     </div>
 
-    <!-- BOTTOM NAVIGATION BAR -->
+    <!-- ACTION SHEET MENU LAGU (⋮) -->
+    <div id="sheet-backdrop" class="sheet-backdrop" onclick="closeTrackSheet()"></div>
+    <div id="action-sheet" class="action-sheet">
+      <div class="sheet-track-info">
+        <img id="sheet-art" class="track-thumb" src="" alt="" />
+        <div class="track-meta">
+          <div id="sheet-title" class="track-title">Judul Lagu</div>
+          <div id="sheet-artist" class="track-sub">Artis</div>
+        </div>
+      </div>
+      <div class="sheet-item pressable" onclick="sheetPlayNow()">
+        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        <span>Putar Sekarang</span>
+      </div>
+      <div class="sheet-item pressable" onclick="sheetPlayNext()">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        <span>Putar Berikutnya</span>
+      </div>
+      <div class="sheet-item pressable" onclick="sheetToggleFavorite()">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span id="sheet-fav-label">Simpan ke Favorit</span>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION BAR (Beranda, Telusuri, Koleksi, Akun) -->
     <nav class="bottom-nav">
       <div class="nav-item pressable active" data-tab="home" onclick="switchTab('home')">
         <svg width="21" height="21" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg>
@@ -1139,7 +1497,7 @@
 
     const AUDIUS_HOST = "https://discoveryprovider.audius.co";
 
-    // Aman untuk Android WebView / APK jika localStorage dibatasi
+    // Penyimpanan Aman untuk Android WebView / APK
     function safeGetStorage(key, fallback = "") {
       try {
         return localStorage.getItem(key) || fallback;
@@ -1152,9 +1510,53 @@
         localStorage.setItem(key, val);
       } catch (e) {}
     }
+    function safeGetJSON(key, fallback = []) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
 
     let WORKER_URL = safeGetStorage("arya_worker_url", "");
+    let DISPLAY_NAME = safeGetStorage("arya_display_name", "Arya");
+    let favoriteTracks = safeGetJSON("arya_favorites", []);
+    let recentTracks = safeGetJSON("arya_recent", []);
+
     document.getElementById("worker-url-input").value = WORKER_URL;
+    document.getElementById("profile-name-input").value = DISPLAY_NAME;
+
+    function updateGreetingAndProfile() {
+      const hour = new Date().getHours();
+      let greet = "Selamat Siang";
+      let badge = "☀️ Cerah Siang";
+      if (hour >= 4 && hour < 11) {
+        greet = "Selamat Pagi";
+        badge = "🌤️ Pagi Cerah";
+      } else if (hour >= 11 && hour < 15) {
+        greet = "Selamat Siang";
+        badge = "☀️ Cerah Siang";
+      } else if (hour >= 15 && hour < 18) {
+        greet = "Selamat Sore";
+        badge = "🌇 Sore Santai";
+      } else {
+        greet = "Selamat Malam";
+        badge = "🌙 Malam Tenang";
+      }
+
+      document.getElementById("header-greeting-text").textContent = greet;
+      document.getElementById("header-weather-badge").textContent = badge;
+      document.getElementById("header-display-name").textContent = DISPLAY_NAME;
+      document.getElementById("profile-card-name").textContent = DISPLAY_NAME;
+      document.getElementById("profile-avatar-letter").textContent = (DISPLAY_NAME[0] || "A").toUpperCase();
+    }
+
+    function updateAccountStats() {
+      document.getElementById("stat-fav-count").textContent = favoriteTracks.length;
+      document.getElementById("stat-recent-count").textContent = recentTracks.length;
+      document.getElementById("stat-local-count").textContent = localTracks.length;
+    }
 
     const audio = document.getElementById("audio-engine");
     let activeQueue = [];
@@ -1162,13 +1564,13 @@
     let currentCategory = "Semua";
     let popTracks = [];
     let remixTracks = [];
-    let recentTracks = [];
     let localTracks = [];
     let isShuffle = false;
     let isRepeat = false;
     let searchSourceFilter = "all";
     let lastSearchResults = [];
     let errorSkipCount = 0;
+    let sheetTrackId = null;
 
     const trackRegistry = new Map();
     const queueRegistry = new Map();
@@ -1209,6 +1611,15 @@
       return `${m}:${s < 10 ? "0" : ""}${s}`;
     }
 
+    function saveDisplayName() {
+      haptic();
+      const val = document.getElementById("profile-name-input").value.trim() || "Arya";
+      DISPLAY_NAME = val;
+      safeSetStorage("arya_display_name", val);
+      updateGreetingAndProfile();
+      showToast("Nama profil disimpan!");
+    }
+
     function saveWorkerUrl() {
       haptic();
       const val = document.getElementById("worker-url-input").value.trim().replace(/\/$/, "");
@@ -1216,6 +1627,15 @@
       safeSetStorage("arya_worker_url", val);
       showToast(val ? "URL Server API disimpan!" : "Mode Hybrid langsung aktif");
       loadHomeTracks(currentCategory);
+    }
+
+    function clearAppHistory() {
+      haptic();
+      recentTracks = [];
+      safeSetStorage("arya_recent", "[]");
+      renderRecent();
+      updateAccountStats();
+      showToast("Riwayat pemutaran dibersihkan");
     }
 
     // Jalur Utama: Pop Original (JioSaavn Mirrors)
@@ -1411,7 +1831,7 @@
 
       tList.innerHTML = popTracks.length
         ? popTracks.map((t, idx) => createTrackRowHTML(t, idx, "home_pop")).join("")
-        : `<div style="color:var(--text-secondary);font-size:13px;">Gagal memuat lagu. Periksa koneksi internet atau URL Server API di tab Akun.</div>`;
+        : `<div style="color:var(--text-secondary);font-size:13px;">Gagal memuat lagu. Periksa koneksi internet atau buka Pengaturan (⚙️).</div>`;
     }
 
     function createTrackRowHTML(t, idx, queueKey) {
@@ -1420,7 +1840,8 @@
       const isRemix = t.source === "remix" || t.tag === "REMIX";
       const isLocal = t.source === "local" || t.tag === "LOKAL";
       const durText = formatDurationTag(t.duration);
-      const subText = durText ? `${t.artist} • ${durText}` : t.artist;
+      const genreText = isRemix ? "Remix" : (isLocal ? "Lokal" : "Pop");
+      const subText = durText ? `${t.artist} • ${genreText} • ${durText}` : `${t.artist} • ${genreText}`;
       const tagClass = isRemix ? "remix" : (isLocal ? "local" : "");
 
       return `
@@ -1433,11 +1854,87 @@
               <span class="track-artist-text">${escapeHTML(subText)}</span>
             </div>
           </div>
-          <button class="row-play-btn pressable" aria-label="Putar">
-            <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-          </button>
+          <div class="row-actions" onclick="event.stopPropagation()">
+            <button class="row-more-btn pressable" onclick="openTrackSheet('${escapeHTML(t.id)}')" aria-label="Opsi Lagu">
+              <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+            </button>
+            <button class="row-play-btn pressable" onclick="playFromQueue('${escapeHTML(t.id)}', '${queueKey}')" aria-label="Putar">
+              <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </button>
+          </div>
         </div>
       `;
+    }
+
+    // Action Sheet (⋮)
+    function openTrackSheet(trackId) {
+      haptic();
+      const track = trackRegistry.get(trackId);
+      if (!track) return;
+      sheetTrackId = trackId;
+      document.getElementById("sheet-art").src = track.artwork || DEFAULT_FALLBACK_ART;
+      document.getElementById("sheet-title").textContent = track.title;
+      document.getElementById("sheet-artist").textContent = track.artist;
+      const isFav = favoriteTracks.some(f => f.id === trackId);
+      document.getElementById("sheet-fav-label").textContent = isFav ? "Hapus dari Favorit" : "Simpan ke Favorit";
+      document.getElementById("sheet-backdrop").classList.add("open");
+      document.getElementById("action-sheet").classList.add("open");
+    }
+
+    function closeTrackSheet() {
+      document.getElementById("sheet-backdrop").classList.remove("open");
+      document.getElementById("action-sheet").classList.remove("open");
+    }
+
+    function sheetPlayNow() {
+      const track = trackRegistry.get(sheetTrackId);
+      closeTrackSheet();
+      if (track) playTrackObject(track);
+    }
+
+    function sheetPlayNext() {
+      const track = trackRegistry.get(sheetTrackId);
+      closeTrackSheet();
+      if (!track) return;
+      const curIdx = activeQueue.findIndex(t => t.id === currentTrackId);
+      activeQueue = activeQueue.filter(t => t.id !== track.id);
+      if (curIdx >= 0) activeQueue.splice(curIdx + 1, 0, track);
+      else activeQueue.unshift(track);
+      showToast("Akan diputar berikutnya");
+    }
+
+    function sheetToggleFavorite() {
+      const track = trackRegistry.get(sheetTrackId);
+      closeTrackSheet();
+      if (track) toggleFavoriteTrack(track);
+    }
+
+    function toggleFavoriteTrack(track) {
+      haptic();
+      const exists = favoriteTracks.some(f => f.id === track.id);
+      if (exists) {
+        favoriteTracks = favoriteTracks.filter(f => f.id !== track.id);
+        showToast("Dihapus dari Favorit");
+      } else {
+        favoriteTracks = [track, ...favoriteTracks];
+        showToast("Disimpan ke Favorit");
+      }
+      safeSetStorage("arya_favorites", JSON.stringify(favoriteTracks.filter(t => t.source !== "local")));
+      updateFavButtonUI();
+      renderFavorites();
+      updateAccountStats();
+    }
+
+    function toggleCurrentFavorite() {
+      const track = trackRegistry.get(currentTrackId);
+      if (track) toggleFavoriteTrack(track);
+    }
+
+    function updateFavButtonUI() {
+      const isFav = favoriteTracks.some(f => f.id === currentTrackId);
+      const btn = document.getElementById("fp-fav-btn");
+      btn.classList.toggle("active", isFav);
+      btn.querySelector("svg").setAttribute("fill", isFav ? "currentColor" : "none");
     }
 
     function playFromQueue(trackId, queueKey) {
@@ -1465,6 +1962,7 @@
       document.getElementById("fp-artist").textContent = track.artist;
 
       document.getElementById("mini-player").classList.add("visible");
+      updateFavButtonUI();
 
       audio.src = track.streamUrl;
       const playPromise = audio.play();
@@ -1488,13 +1986,16 @@
       }
 
       recentTracks = [track, ...recentTracks.filter(r => r.id !== track.id)].slice(0, 25);
+      safeSetStorage("arya_recent", JSON.stringify(recentTracks.filter(t => t.source !== "local")));
       queueRegistry.set("recent", recentTracks);
+      updateAccountStats();
       refreshAllTrackHighlights();
     }
 
     function refreshAllTrackHighlights() {
       renderHome();
       renderSearchResults();
+      renderFavorites();
       renderRecent();
       if (localTracks.length) {
         document.getElementById("local-track-list").innerHTML = localTracks.map((t, i) => createTrackRowHTML(t, i, "local")).join("");
@@ -1604,10 +2105,12 @@
     function switchTab(tabName) {
       haptic();
       document.querySelectorAll(".page-view").forEach(p => p.classList.remove("active"));
-      document.getElementById(`page-${tabName}`).classList.add("active");
+      const target = document.getElementById(`page-${tabName}`);
+      if (target) target.classList.add("active");
 
+      const navTab = tabName === "settings" ? "account" : tabName;
       document.querySelectorAll(".nav-item").forEach(n => {
-        n.classList.toggle("active", n.dataset.tab === tabName);
+        n.classList.toggle("active", n.dataset.tab === navTab);
       });
 
       if (tabName === "search") {
@@ -1631,7 +2134,7 @@
       renderSearchResults();
     }
 
-    // Filter Chip Mood Beranda (Auto-center saat diklik)
+    // Filter Chip Mood Beranda
     document.querySelectorAll("#category-chips .chip").forEach(chip => {
       chip.addEventListener("click", () => {
         haptic();
@@ -1708,6 +2211,7 @@
       localTracks = [...mapped, ...localTracks];
       queueRegistry.set("local", localTracks);
       document.getElementById("local-count-badge").textContent = `${localTracks.length} File Lokal`;
+      updateAccountStats();
       showAllLocalFiles();
       showToast(`${mapped.length} file audio ditambahkan`);
     }
@@ -1726,8 +2230,21 @@
     document.getElementById("local-audio-picker").addEventListener("change", e => handleLocalFiles(e.target.files));
     document.getElementById("local-folder-picker").addEventListener("change", e => handleLocalFiles(e.target.files));
 
+    function renderFavorites() {
+      const sec = document.getElementById("fav-section");
+      const list = document.getElementById("fav-track-list");
+      if (!favoriteTracks.length) {
+        sec.style.display = "none";
+        return;
+      }
+      sec.style.display = "block";
+      queueRegistry.set("favorites", favoriteTracks);
+      list.innerHTML = favoriteTracks.map((t, i) => createTrackRowHTML(t, i, "favorites")).join("");
+    }
+
     function renderRecent() {
       const el = document.getElementById("recent-track-list");
+      queueRegistry.set("recent", recentTracks);
       el.innerHTML = recentTracks.length
         ? recentTracks.map((t, i) => createTrackRowHTML(t, i, "recent")).join("")
         : `<div style="color:var(--text-secondary);font-size:13px;">Belum ada riwayat pemutaran.</div>`;
@@ -1753,8 +2270,11 @@
     }, { passive: true });
 
     // Jalankan Aplikasi
-    loadHomeTracks("Semua");
+    updateGreetingAndProfile();
+    updateAccountStats();
+    renderFavorites();
     renderRecent();
+    loadHomeTracks("Semua");
   </script>
 </body>
 </html>
