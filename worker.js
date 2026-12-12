@@ -12,13 +12,11 @@ export default {
       return new Response(null, { headers: cors });
     }
 
-    // 1. Jalur Utama: Lagu Pop Original (JioSaavn Mirrors)
     const popMirrors = [
       ["https:/", "jiosavan-api-with-playlist.vercel.app", "api", "search", "songs?query="].join("/"),
       ["https:/", "saavn.dev", "api", "search", "songs?query="].join("/")
     ];
 
-    // 2. Jalur Kedua: Remix, DJ & Indie (Audius Discovery)
     const audiusHost = ["https:/", "discoveryprovider.audius.co"].join("/");
 
     function decodeEntities(str) {
@@ -88,7 +86,6 @@ export default {
       return merged;
     }
 
-    // Jalur Pencarian Gabungan (/search?q=...)
     if (url.pathname === "/search") {
       const q = url.searchParams.get("q") || "Pop Indonesia";
       const [pop, remix] = await Promise.all([
@@ -99,7 +96,6 @@ export default {
       return new Response(JSON.stringify({ results, pop, remix }), { headers: cors });
     }
 
-    // Jalur Otomatis Beranda / Trending / Filter Mood
     if (url.pathname === "/trending" || url.pathname === "/home" || url.pathname === "/") {
       const category = (url.searchParams.get("category") || "").toLowerCase();
       const categoryMap = {
